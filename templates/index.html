@@ -124,6 +124,19 @@
     color: var(--text-dim);
     margin-top: 2px;
   }
+  .key-btn.dual-action { justify-content: space-between; padding: 4px 6px; }
+  .key-btn.dual-action .key-tap {
+    font-size: 0.55rem;
+    color: var(--accent);
+    opacity: 0.9;
+  }
+  .key-btn.dual-action .key-tap::before { content: 'tap '; color: var(--text-dim); font-size: 0.5rem; }
+  .key-btn.dual-action .key-hold {
+    font-size: 0.55rem;
+    color: var(--warn);
+    opacity: 0.9;
+  }
+  .key-btn.dual-action .key-hold::before { content: 'hold '; color: var(--text-dim); font-size: 0.5rem; }
 
   /* Bottom area with dial and enter */
   .bottom-area {
@@ -390,15 +403,28 @@ function createKeyButton(rawKey) {
   btn.className = 'key-btn';
   btn.dataset.rawKey = rawKey;
 
-  const label = document.createElement('div');
-  label.className = 'key-label';
-  label.textContent = getActionLabel(rawKey);
+  const m = mappings[rawKey];
+  if (m && m.type === 'timeout') {
+    btn.classList.add('dual-action');
+    const tapLabel = document.createElement('div');
+    tapLabel.className = 'key-label key-tap';
+    tapLabel.textContent = getLabelForAction(m.tap);
+    const holdLabel = document.createElement('div');
+    holdLabel.className = 'key-label key-hold';
+    holdLabel.textContent = getLabelForAction(m.hold);
+    btn.appendChild(tapLabel);
+    btn.appendChild(holdLabel);
+  } else {
+    const label = document.createElement('div');
+    label.className = 'key-label';
+    label.textContent = getActionLabel(rawKey);
+    btn.appendChild(label);
+  }
 
   const raw = document.createElement('div');
   raw.className = 'key-raw';
   raw.textContent = rawKey;
 
-  btn.appendChild(label);
   btn.appendChild(raw);
   btn.addEventListener('click', () => selectKey(rawKey, btn));
   return btn;
@@ -407,8 +433,17 @@ function createKeyButton(rawKey) {
 function getActionLabel(rawKey) {
   const m = mappings[rawKey];
   if (!m) return 'unset';
+  if (m.type === 'timeout') {
+    const tapLabel = getLabelForAction(m.tap);
+    const holdLabel = getLabelForAction(m.hold);
+    return `${tapLabel} / ${holdLabel}`;
+  }
+  return getLabelForAction(m);
+}
+
+function getLabelForAction(m) {
+  if (!m) return 'unset';
   if (m.type === 'custom') return m.raw || 'custom';
-  // Find label from actions
   for (const cat of ['keys', 'combos', 'macros']) {
     const found = actions[cat].find(a => a.id === m.id);
     if (found) return found.label;
@@ -502,11 +537,8 @@ function setAction(rawKey, actionData) {
 }
 
 function refreshUI() {
-  $$('[data-raw-key]').forEach(el => {
-    const rawKey = el.dataset.rawKey;
-    const label = el.querySelector('.key-label');
-    if (label) label.textContent = getActionLabel(rawKey);
-  });
+  // Rebuild the whole keydial to handle dual-action rendering changes
+  buildKeydial($('#keydial'));
 }
 
 // Custom macro input

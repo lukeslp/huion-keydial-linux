@@ -20,11 +20,11 @@ LAYOUT = {
     "rows": [
         {"keys": ["k", "g", "l", "delete"]},
         {"keys": ["i", "d", "b", "e"]},
-        {"keys": ["s", "z", "c"]},
-        {"keys": ["v", "leftcontrol", "leftalt"]},
-        {"keys": ["leftshift", "space"]},
+        {"keys": ["s", "z", "c", "v"]},
+        {"keys": ["leftcontrol", "leftalt", "leftshift"]},
+        {"keys": ["space", "n"]},
     ],
-    "standalone": ["n", "enter"],
+    "standalone": ["enter"],
     "dial_push": "playpause",
     "dial_scroll": "native (page up/down)",
     "device_id": DEVICE_ID,
@@ -58,22 +58,34 @@ ACTIONS = {
         {"id": "ctrl-s", "label": "Ctrl+S (save)", "keyd": "C-s"},
         {"id": "ctrl-x", "label": "Ctrl+X (cut)", "keyd": "C-x"},
         {"id": "ctrl-v", "label": "Ctrl+V (paste)", "keyd": "C-v"},
-        {"id": "super", "label": "Super (Activities)", "keyd": "leftmeta"},
-        {"id": "super-1", "label": "Workspace 1", "keyd": "M-1"},
-        {"id": "super-2", "label": "Workspace 2", "keyd": "M-2"},
-        {"id": "super-3", "label": "Workspace 3", "keyd": "M-3"},
-        {"id": "super-4", "label": "Workspace 4", "keyd": "M-4"},
+        {"id": "ctrl-b", "label": "Ctrl+B (tmux)", "keyd": "C-b"},
+        {"id": "ctrl-e", "label": "Ctrl+E", "keyd": "C-e"},
     ],
     "macros": [
         {"id": "yes-enter", "label": "y + Enter", "keyd": "macro(y enter)"},
         {"id": "no-enter", "label": "n + Enter", "keyd": "macro(n enter)"},
         {"id": "double-ctrl-c", "label": "Ctrl+C x2", "keyd": "macro(C-c 50ms C-c)"},
-        {"id": "slash-commit", "label": "/commit", "keyd": "macro(/ c o m m i t enter)"},
-        {"id": "slash-review", "label": "/review", "keyd": "macro(/ r e v i e w enter)"},
-        {"id": "slash-clear", "label": "/clear", "keyd": "macro(/ c l e a r enter)"},
-        {"id": "slash-compact", "label": "/compact", "keyd": "macro(/ c o m p a c t enter)"},
-        {"id": "slash-help", "label": "/help", "keyd": "macro(/ h e l p enter)"},
-        {"id": "slash-begin", "label": "/begin", "keyd": "macro(/ b e g i n enter)"},
+        {"id": "slash-commit", "label": "/commit", "keyd": "macro(/ c o m m i t)"},
+        {"id": "slash-review", "label": "/review", "keyd": "macro(/ r e v i e w)"},
+        {"id": "slash-clear", "label": "/clear", "keyd": "macro(/ c l e a r)"},
+        {"id": "slash-compact", "label": "/compact", "keyd": "macro(/ c o m p a c t)"},
+        {"id": "slash-help", "label": "/help", "keyd": "macro(/ h e l p)"},
+        {"id": "slash-begin", "label": "/begin", "keyd": "macro(/ b e g i n)"},
+        {"id": "slash-elegance", "label": "/elegance", "keyd": "macro(/ e l e g a n c e)"},
+        {"id": "slash-hitit", "label": "/hitit", "keyd": "macro(/ h i t i t)"},
+        {"id": "slash-quicksave", "label": "/quicksave", "keyd": "macro(/ q u i c k s a v e)"},
+        {"id": "slash-pushit", "label": "/pushit", "keyd": "macro(/ p u s h i t)"},
+        {"id": "slash-wrap", "label": "/wrap", "keyd": "macro(/ w r a p)"},
+        {"id": "slash-doublecheck", "label": "/doublecheck", "keyd": "macro(/ d o u b l e c h e c k)"},
+        {"id": "slash-doubt", "label": "/doubt", "keyd": "macro(/ d o u b t)"},
+        {"id": "slash-consensus", "label": "/consensus", "keyd": "macro(/ c o n s e n s u s)"},
+        {"id": "slash-thinkagain", "label": "/thinkagain", "keyd": "macro(/ t h i n k a g a i n)"},
+        {"id": "slash-ultraplan", "label": "/ultraplan", "keyd": "macro(/ u l t r a p l a n)"},
+        {"id": "slash-enhance", "label": "/enhance", "keyd": "macro(/ e n h a n c e)"},
+        {"id": "slash-harvest", "label": "/harvest", "keyd": "macro(/ h a r v e s t)"},
+        {"id": "slash-janitor", "label": "/janitor", "keyd": "macro(/ j a n i t o r)"},
+        {"id": "slash-shipit", "label": "/shipit", "keyd": "macro(/ s h i p i t)"},
+        {"id": "slash-plan", "label": "/plan", "keyd": "macro(/ p l a n)"},
     ],
 }
 
@@ -111,6 +123,19 @@ def generate_keyd_conf(mappings: dict, profile_name: str = "custom") -> str:
 
 def action_keyd_to_id(keyd_str: str) -> dict:
     """Convert a keyd action string to a UI-friendly {id, type} dict."""
+    # Handle timeout(tap_action, ms, hold_action) dual-action
+    tm = re.match(r"^timeout\((.+),\s*(\d+),\s*(.+)\)$", keyd_str)
+    if tm:
+        tap = action_keyd_to_id(tm.group(1).strip())
+        hold = action_keyd_to_id(tm.group(3).strip())
+        return {
+            "id": "timeout",
+            "type": "timeout",
+            "tap": tap,
+            "hold": hold,
+            "ms": int(tm.group(2)),
+            "raw": keyd_str,
+        }
     for category in ("keys", "combos", "macros"):
         for action in ACTIONS[category]:
             if action["keyd"] == keyd_str:
