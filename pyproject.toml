@@ -1,0 +1,9 @@
+[project]
+name = "keydial-config"
+version = "0.1.0"
+description = "Web GUI for Huion Keydial Mini key remapping via keyd"
+requires-python = ">=3.11"
+dependencies = ["flask>=3.0"]
+
+[project.scripts]
+keydial-config = "app:main"

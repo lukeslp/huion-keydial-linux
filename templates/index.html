@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keydial Config</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-hover: #242836;
+    --border: #2e3348;
+    --text: #e4e4e7;
+    --text-dim: #71717a;
+    --accent: #60a5fa;
+    --accent-dim: #1e3a5f;
+    --success: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --radius: 8px;
+    --font: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', 'Fira Code', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .toolbar button, .toolbar select {
+    font-family: var(--font);
+    font-size: 0.75rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .toolbar button:hover { background: var(--surface-hover); border-color: var(--accent); }
+  .toolbar .btn-apply {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .toolbar .btn-apply:hover { background: var(--accent); color: var(--bg); }
+
+  /* Keydial visual */
+  .keydial {
+    position: relative;
+    width: 420px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .key-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    justify-content: flex-start;
+  }
+
+  .key-btn {
+    width: 80px;
+    height: 54px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font);
+    font-size: 0.65rem;
+    transition: all 0.15s;
+    position: relative;
+    user-select: none;
+  }
+  .key-btn:hover { border-color: var(--accent); background: var(--surface-hover); }
+  .key-btn.selected { border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 0 12px rgba(96,165,250,0.2); }
+  .key-btn .key-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 72px;
+  }
+  .key-btn .key-raw {
+    font-size: 0.55rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* Bottom area with dial and enter */
+  .bottom-area {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin-top: 0.25rem;
+  }
+  .bottom-left { display: flex; flex-direction: column; gap: 0.5rem; }
+  .bottom-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  /* Dial */
+  .dial-container { display: flex; flex-direction: column; align-items: center; }
+  .dial {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 3px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font);
+    font-size: 0.6rem;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .dial:hover { border-color: var(--accent); }
+  .dial.selected { border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 0 12px rgba(96,165,250,0.2); }
+  .dial .key-label { font-size: 0.65rem; font-weight: 600; color: var(--accent); text-align: center; }
+  .dial-scroll-label {
+    font-size: 0.55rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+    text-align: center;
+  }
+
+  .enter-btn {
+    width: 80px;
+    height: 80px;
+  }
+
+  /* Editor panel */
+  .editor {
+    width: 420px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    display: none;
+  }
+  .editor.visible { display: block; }
+  .editor h3 {
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .editor h3 .editing-key {
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+  }
+
+  .action-group { margin-bottom: 0.75rem; }
+  .action-group-label {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.35rem;
+  }
+  .action-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .action-option {
+    font-family: var(--font);
+    font-size: 0.65rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .action-option:hover { border-color: var(--accent); }
+  .action-option.active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+
+  /* Custom macro input */
+  .custom-macro {
+    margin-top: 0.5rem;
+    display: flex;
+    gap: 0.35rem;
+  }
+  .custom-macro input {
+    flex: 1;
+    font-family: var(--font);
+    font-size: 0.7rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+  }
+  .custom-macro input:focus { border-color: var(--accent); }
+  .custom-macro label {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    cursor: pointer;
+  }
+  .custom-macro input[type="checkbox"] {
+    accent-color: var(--accent);
+    width: auto;
+    flex: unset;
+  }
+
+  /* Status toast */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    padding: 0.5rem 1.2rem;
+    border-radius: var(--radius);
+    font-family: var(--font);
+    font-size: 0.75rem;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { background: #064e3b; color: var(--success); border: 1px solid var(--success); }
+  .toast.error { background: #450a0a; color: var(--danger); border: 1px solid var(--danger); }
+</style>
+</head>
+<body>
+
+<h1>Keydial Config</h1>
+<p class="subtitle">Huion Keydial Mini (K20) &mdash; 256c:8251</p>
+
+<div class="toolbar">
+  <select id="profile-select"><option value="">-- load profile --</option></select>
+  <button class="btn-apply" id="btn-save-apply">Save &amp; Apply</button>
+  <button id="btn-save">Save Only</button>
+  <button id="btn-export">Export .conf</button>
+</div>
+
+<div class="keydial" id="keydial"></div>
+
+<div class="editor" id="editor">
+  <h3>Editing: <span class="editing-key" id="editing-key-name"></span></h3>
+  <div id="action-groups"></div>
+  <div class="action-group">
+    <div class="action-group-label">Custom Macro (type text)</div>
+    <div class="custom-macro">
+      <input type="text" id="custom-text" placeholder="e.g. /my-command">
+      <label><input type="checkbox" id="custom-enter"> +Enter</label>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+let layout = null;
+let actions = null;
+let mappings = {};      // raw_key → {id, type} or {id:'custom', raw:'...'}
+let rawMappings = {};   // raw_key → keyd string
+let selectedKey = null;
+
+// Toast
+function toast(msg, type = 'success') {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// Build the visual keydial
+function buildKeydial(container) {
+  container.innerHTML = '';
+
+  // Regular rows
+  layout.rows.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'key-row';
+    row.keys.forEach(rawKey => {
+      const btn = createKeyButton(rawKey);
+      rowEl.appendChild(btn);
+    });
+    container.appendChild(rowEl);
+  });
+
+  // Bottom area: standalone keys + dial + enter
+  const bottom = document.createElement('div');
+  bottom.className = 'bottom-area';
+
+  const bottomLeft = document.createElement('div');
+  bottomLeft.className = 'bottom-left';
+
+  // Row with standalone keys
+  const standaloneRow = document.createElement('div');
+  standaloneRow.className = 'key-row';
+  layout.standalone.forEach(rawKey => {
+    if (rawKey === 'enter') return; // enter goes on the right
+    const btn = createKeyButton(rawKey);
+    standaloneRow.appendChild(btn);
+  });
+  bottomLeft.appendChild(standaloneRow);
+  bottom.appendChild(bottomLeft);
+
+  // Dial
+  const dialContainer = document.createElement('div');
+  dialContainer.className = 'dial-container';
+  const dial = document.createElement('div');
+  dial.className = 'dial';
+  dial.dataset.rawKey = layout.dial_push;
+  const dialLabel = document.createElement('div');
+  dialLabel.className = 'key-label';
+  dialLabel.textContent = getActionLabel(layout.dial_push);
+  dial.appendChild(dialLabel);
+  dial.addEventListener('click', () => selectKey(layout.dial_push, dial));
+  dialContainer.appendChild(dial);
+  const scrollLabel = document.createElement('div');
+  scrollLabel.className = 'dial-scroll-label';
+  scrollLabel.textContent = 'scroll: native';
+  dialContainer.appendChild(scrollLabel);
+  bottom.appendChild(dialContainer);
+
+  // Enter key (tall)
+  const enterBtn = createKeyButton('enter');
+  enterBtn.classList.add('enter-btn');
+  const bottomRight = document.createElement('div');
+  bottomRight.className = 'bottom-right';
+  bottomRight.appendChild(enterBtn);
+  bottom.appendChild(bottomRight);
+
+  container.appendChild(bottom);
+}
+
+function createKeyButton(rawKey) {
+  const btn = document.createElement('div');
+  btn.className = 'key-btn';
+  btn.dataset.rawKey = rawKey;
+
+  const label = document.createElement('div');
+  label.className = 'key-label';
+  label.textContent = getActionLabel(rawKey);
+
+  const raw = document.createElement('div');
+  raw.className = 'key-raw';
+  raw.textContent = rawKey;
+
+  btn.appendChild(label);
+  btn.appendChild(raw);
+  btn.addEventListener('click', () => selectKey(rawKey, btn));
+  return btn;
+}
+
+function getActionLabel(rawKey) {
+  const m = mappings[rawKey];
+  if (!m) return 'unset';
+  if (m.type === 'custom') return m.raw || 'custom';
+  // Find label from actions
+  for (const cat of ['keys', 'combos', 'macros']) {
+    const found = actions[cat].find(a => a.id === m.id);
+    if (found) return found.label;
+  }
+  return m.id || 'unset';
+}
+
+function selectKey(rawKey, element) {
+  $$('.key-btn.selected, .dial.selected').forEach(el => el.classList.remove('selected'));
+  element.classList.add('selected');
+  selectedKey = rawKey;
+  showEditor(rawKey);
+}
+
+function showEditor(rawKey) {
+  const editor = $('#editor');
+  editor.classList.add('visible');
+  $('#editing-key-name').textContent = rawKey;
+
+  const groupsEl = $('#action-groups');
+  groupsEl.innerHTML = '';
+
+  const currentMapping = mappings[rawKey];
+  const currentId = currentMapping?.id || null;
+
+  // Passthrough option
+  const ptGroup = document.createElement('div');
+  ptGroup.className = 'action-group';
+  const ptLabel = document.createElement('div');
+  ptLabel.className = 'action-group-label';
+  ptLabel.textContent = 'Special';
+  ptGroup.appendChild(ptLabel);
+  const ptGrid = document.createElement('div');
+  ptGrid.className = 'action-grid';
+  const ptOpt = document.createElement('div');
+  ptOpt.className = `action-option${currentId === 'passthrough' || !currentMapping ? ' active' : ''}`;
+  ptOpt.textContent = 'Passthrough';
+  ptOpt.addEventListener('click', () => setAction(rawKey, {id: 'passthrough', type: 'special'}));
+  ptGrid.appendChild(ptOpt);
+  ptGroup.appendChild(ptGrid);
+  groupsEl.appendChild(ptGroup);
+
+  // Action categories
+  const categories = [
+    {key: 'keys', label: 'Keys'},
+    {key: 'combos', label: 'Combos'},
+    {key: 'macros', label: 'Macros'},
+  ];
+
+  categories.forEach(cat => {
+    const group = document.createElement('div');
+    group.className = 'action-group';
+    const label = document.createElement('div');
+    label.className = 'action-group-label';
+    label.textContent = cat.label;
+    group.appendChild(label);
+    const grid = document.createElement('div');
+    grid.className = 'action-grid';
+    actions[cat.key].forEach(action => {
+      const opt = document.createElement('div');
+      opt.className = `action-option${currentId === action.id ? ' active' : ''}`;
+      opt.textContent = action.label;
+      opt.addEventListener('click', () => setAction(rawKey, {id: action.id, type: cat.key.replace(/s$/, '')}));
+      grid.appendChild(opt);
+    });
+    group.appendChild(grid);
+    groupsEl.appendChild(group);
+  });
+
+  // Custom macro fields
+  $('#custom-text').value = currentMapping?.type === 'custom' ? (currentMapping.raw || '') : '';
+  $('#custom-enter').checked = false;
+}
+
+function setAction(rawKey, actionData) {
+  mappings[rawKey] = actionData;
+  // Convert to raw keyd string
+  if (actionData.id === 'passthrough') {
+    delete rawMappings[rawKey];
+    delete mappings[rawKey];
+  } else if (actionData.type === 'custom') {
+    rawMappings[rawKey] = actionData.raw;
+  } else {
+    for (const cat of ['keys', 'combos', 'macros']) {
+      const found = actions[cat].find(a => a.id === actionData.id);
+      if (found) { rawMappings[rawKey] = found.keyd; break; }
+    }
+  }
+  refreshUI();
+  showEditor(rawKey);
+}
+
+function refreshUI() {
+  $$('[data-raw-key]').forEach(el => {
+    const rawKey = el.dataset.rawKey;
+    const label = el.querySelector('.key-label');
+    if (label) label.textContent = getActionLabel(rawKey);
+  });
+}
+
+// Custom macro input
+$('#custom-text').addEventListener('input', () => {
+  if (!selectedKey) return;
+  const text = $('#custom-text').value;
+  if (!text) return;
+  const pressEnter = $('#custom-enter').checked;
+  const chars = text.split('').map(c => c === ' ' ? 'space' : c === '/' ? '/' : c).join(' ');
+  const macro = `macro(${chars}${pressEnter ? ' enter' : ''})`;
+  setAction(selectedKey, {id: 'custom', type: 'custom', raw: macro});
+});
+$('#custom-enter').addEventListener('change', () => {
+  const text = $('#custom-text').value;
+  if (!text || !selectedKey) return;
+  // Re-trigger
+  $('#custom-text').dispatchEvent(new Event('input'));
+});
+
+// API calls
+async function loadConfig() {
+  const [layoutRes, configRes, profilesRes] = await Promise.all([
+    fetch('/api/layout').then(r => r.json()),
+    fetch('/api/config').then(r => r.json()),
+    fetch('/api/profiles').then(r => r.json()),
+  ]);
+  layout = layoutRes.layout;
+  actions = layoutRes.actions;
+  mappings = configRes.mappings || {};
+  rawMappings = configRes.raw || {};
+
+  // Populate profile dropdown
+  const sel = $('#profile-select');
+  profilesRes.profiles.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.name;
+    opt.textContent = p.name;
+    sel.appendChild(opt);
+  });
+
+  buildKeydial($('#keydial'));
+}
+
+$('#profile-select').addEventListener('change', async (e) => {
+  const name = e.target.value;
+  if (!name) return;
+  const res = await fetch(`/api/profiles/${name}`).then(r => r.json());
+  if (res.error) { toast(res.error, 'error'); return; }
+  mappings = res.mappings;
+  rawMappings = res.raw;
+  refreshUI();
+  if (selectedKey) showEditor(selectedKey);
+  toast(`Loaded profile: ${name}`);
+});
+
+$('#btn-save-apply').addEventListener('click', async () => {
+  const res = await fetch('/api/config', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({mappings: rawMappings, apply: true}),
+  }).then(r => r.json());
+  if (res.applied) toast('Saved and applied!');
+  else if (res.saved) toast('Saved but could not apply: ' + (res.error || ''), 'error');
+  else toast('Save failed', 'error');
+});
+
+$('#btn-save').addEventListener('click', async () => {
+  const res = await fetch('/api/config', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({mappings: rawMappings, apply: false}),
+  }).then(r => r.json());
+  if (res.saved) toast('Config saved');
+  else toast('Save failed', 'error');
+});
+
+$('#btn-export').addEventListener('click', () => {
+  const lines = [`# Keydial Mini config`, `# Exported from keydial-config`, '', '[ids]', '256c:8251', '', '[main]', ''];
+  for (const [k, v] of Object.entries(rawMappings)) {
+    lines.push(`${k} = ${v}`);
+  }
+  const blob = new Blob([lines.join('\n') + '\n'], {type: 'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'keydial.conf';
+  a.click();
+  toast('Exported keydial.conf');
+});
+
+loadConfig();
+</script>
+</body>
+</html>
