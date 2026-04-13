@@ -4,24 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keydial Config</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0f1117;
-    --surface: #1a1d27;
-    --surface-hover: #242836;
-    --border: #2e3348;
-    --text: #e4e4e7;
-    --text-dim: #71717a;
+    --bg: #111318;
+    --surface: #1c1f2b;
+    --surface-hover: #262a38;
+    --border: #2a2e3e;
+    --border-light: #363b50;
+    --text: #e8e8ec;
+    --text-mid: #a0a0b0;
+    --text-dim: #6b6b80;
     --accent: #60a5fa;
     --accent-dim: #1e3a5f;
     --success: #34d399;
     --warn: #fbbf24;
     --danger: #f87171;
-    --radius: 8px;
-    --font: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', 'Fira Code', monospace;
+    --radius: 10px;
+    --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
+
   body {
     font-family: var(--font);
     background: var(--bg);
@@ -30,18 +36,20 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 2rem 1rem;
+    padding: 2.5rem 1.5rem;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1 {
-    font-size: 1.4rem;
-    font-weight: 600;
-    margin-bottom: 0.25rem;
-    letter-spacing: -0.02em;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    letter-spacing: -0.03em;
   }
   .subtitle {
     color: var(--text-dim);
-    font-size: 0.8rem;
+    font-size: 1.05rem;
+    font-weight: 400;
     margin-bottom: 1.5rem;
   }
 
@@ -55,44 +63,46 @@
   }
   .toolbar button, .toolbar select {
     font-family: var(--font);
-    font-size: 0.75rem;
-    padding: 0.4rem 0.8rem;
-    border: 1px solid var(--border);
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 0.55rem 1.1rem;
+    border: 1.5px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
     color: var(--text);
     cursor: pointer;
-    transition: all 0.15s;
+    transition: all 0.15s ease;
   }
   .toolbar button:hover { background: var(--surface-hover); border-color: var(--accent); }
   .toolbar .btn-apply {
     background: var(--accent-dim);
     border-color: var(--accent);
     color: var(--accent);
+    font-weight: 600;
   }
   .toolbar .btn-apply:hover { background: var(--accent); color: var(--bg); }
 
   /* Keydial visual */
   .keydial {
     position: relative;
-    width: 420px;
+    width: 580px;
     background: var(--surface);
     border: 2px solid var(--border);
-    border-radius: 24px;
-    padding: 1.5rem;
+    border-radius: 28px;
+    padding: 2rem;
     margin-bottom: 1.5rem;
   }
 
   .key-row {
     display: flex;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
     justify-content: flex-start;
   }
 
   .key-btn {
-    width: 80px;
-    height: 54px;
+    width: 124px;
+    height: 76px;
     border: 2px solid var(--border);
     border-radius: var(--radius);
     background: var(--bg);
@@ -103,62 +113,75 @@
     align-items: center;
     justify-content: center;
     font-family: var(--font);
-    font-size: 0.65rem;
-    transition: all 0.15s;
+    font-size: 0.95rem;
+    transition: all 0.15s ease;
     position: relative;
     user-select: none;
   }
-  .key-btn:hover { border-color: var(--accent); background: var(--surface-hover); }
-  .key-btn.selected { border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 0 12px rgba(96,165,250,0.2); }
+  .key-btn:hover { border-color: var(--accent); background: var(--surface-hover); transform: translateY(-1px); }
+  .key-btn.selected { border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 0 16px rgba(96,165,250,0.2); }
+
   .key-btn .key-label {
-    font-size: 0.7rem;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--accent);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 72px;
+    max-width: 110px;
   }
   .key-btn .key-raw {
-    font-size: 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 400;
     color: var(--text-dim);
-    margin-top: 2px;
+    margin-top: 3px;
   }
-  .key-btn.dual-action { justify-content: space-between; padding: 4px 6px; }
+
+  .key-btn.dual-action { justify-content: space-between; padding: 8px 10px; }
   .key-btn.dual-action .key-tap {
-    font-size: 0.55rem;
+    font-size: 0.85rem;
+    font-weight: 600;
     color: var(--accent);
-    opacity: 0.9;
   }
-  .key-btn.dual-action .key-tap::before { content: 'tap '; color: var(--text-dim); font-size: 0.5rem; }
+  .key-btn.dual-action .key-tap::before {
+    content: 'tap ';
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    font-weight: 400;
+  }
   .key-btn.dual-action .key-hold {
-    font-size: 0.55rem;
+    font-size: 0.85rem;
+    font-weight: 600;
     color: var(--warn);
-    opacity: 0.9;
   }
-  .key-btn.dual-action .key-hold::before { content: 'hold '; color: var(--text-dim); font-size: 0.5rem; }
+  .key-btn.dual-action .key-hold::before {
+    content: 'hold ';
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    font-weight: 400;
+  }
 
   /* Bottom area with dial and enter */
   .bottom-area {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.6rem;
     align-items: flex-start;
-    margin-top: 0.25rem;
+    margin-top: 0.35rem;
   }
-  .bottom-left { display: flex; flex-direction: column; gap: 0.5rem; }
+  .bottom-left { display: flex; flex-direction: column; gap: 0.6rem; }
   .bottom-right {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.6rem;
     margin-left: auto;
   }
 
   /* Dial */
   .dial-container { display: flex; flex-direction: column; align-items: center; }
   .dial {
-    width: 80px;
-    height: 80px;
+    width: 110px;
+    height: 110px;
     border-radius: 50%;
     border: 3px solid var(--border);
     background: var(--bg);
@@ -167,135 +190,166 @@
     align-items: center;
     justify-content: center;
     font-family: var(--font);
-    font-size: 0.6rem;
-    transition: all 0.15s;
+    font-size: 0.95rem;
+    transition: all 0.15s ease;
     position: relative;
   }
   .dial:hover { border-color: var(--accent); }
-  .dial.selected { border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 0 12px rgba(96,165,250,0.2); }
-  .dial .key-label { font-size: 0.65rem; font-weight: 600; color: var(--accent); text-align: center; }
+  .dial.selected { border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 0 16px rgba(96,165,250,0.2); }
+  .dial .key-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-align: center;
+  }
   .dial-scroll-label {
-    font-size: 0.55rem;
+    font-size: 0.78rem;
     color: var(--text-dim);
-    margin-top: 4px;
+    margin-top: 6px;
     text-align: center;
   }
 
-  .enter-btn {
-    height: 80px;
-  }
+  .enter-btn { height: 110px; }
 
   /* Editor panel */
   .editor {
-    width: 420px;
+    width: 580px;
     background: var(--surface);
     border: 2px solid var(--border);
     border-radius: var(--radius);
-    padding: 1rem;
+    padding: 1.5rem;
     display: none;
   }
   .editor.visible { display: block; }
   .editor h3 {
-    font-size: 0.85rem;
-    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.6rem;
   }
   .editor h3 .editing-key {
     color: var(--accent);
     background: var(--accent-dim);
-    padding: 0.15rem 0.4rem;
-    border-radius: 4px;
-    font-size: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
   }
 
-  .action-group { margin-bottom: 0.75rem; }
+  .action-group { margin-bottom: 1rem; }
   .action-group-label {
-    font-size: 0.65rem;
+    font-size: 0.82rem;
+    font-weight: 600;
     color: var(--text-dim);
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 0.35rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
   }
   .action-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem;
+    gap: 0.4rem;
   }
   .action-option {
     font-family: var(--font);
-    font-size: 0.65rem;
-    padding: 0.3rem 0.6rem;
-    border: 1px solid var(--border);
-    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.45rem 0.85rem;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
     background: var(--bg);
     color: var(--text);
     cursor: pointer;
-    transition: all 0.12s;
+    transition: all 0.12s ease;
   }
   .action-option:hover { border-color: var(--accent); }
-  .action-option.active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+  .action-option.active {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-weight: 600;
+  }
 
   /* Custom macro input */
   .custom-macro {
-    margin-top: 0.5rem;
+    margin-top: 0.6rem;
     display: flex;
-    gap: 0.35rem;
+    gap: 0.5rem;
+    align-items: center;
   }
   .custom-macro input {
     flex: 1;
     font-family: var(--font);
-    font-size: 0.7rem;
-    padding: 0.35rem 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: 4px;
+    font-size: 0.95rem;
+    padding: 0.5rem 0.75rem;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
     background: var(--bg);
     color: var(--text);
     outline: none;
+    transition: border-color 0.15s;
   }
   .custom-macro input:focus { border-color: var(--accent); }
   .custom-macro label {
-    font-size: 0.65rem;
-    color: var(--text-dim);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-mid);
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.35rem;
     cursor: pointer;
+    white-space: nowrap;
   }
   .custom-macro input[type="checkbox"] {
     accent-color: var(--accent);
-    width: auto;
+    width: 16px;
+    height: 16px;
     flex: unset;
   }
+
+  /* Nav */
+  .nav {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    margin-top: 1rem;
+  }
+  .nav a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .nav a:hover { text-decoration: underline; }
 
   /* Status toast */
   .toast {
     position: fixed;
-    bottom: 1.5rem;
+    bottom: 2rem;
     left: 50%;
     transform: translateX(-50%) translateY(80px);
-    padding: 0.5rem 1.2rem;
+    padding: 0.7rem 1.5rem;
     border-radius: var(--radius);
     font-family: var(--font);
-    font-size: 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 500;
     opacity: 0;
-    transition: all 0.3s;
+    transition: all 0.3s ease;
     pointer-events: none;
     z-index: 100;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .toast.success { background: #064e3b; color: var(--success); border: 1px solid var(--success); }
-  .toast.error { background: #450a0a; color: var(--danger); border: 1px solid var(--danger); }
+  .toast.success { background: #064e3b; color: var(--success); border: 1.5px solid var(--success); }
+  .toast.error { background: #450a0a; color: var(--danger); border: 1.5px solid var(--danger); }
 </style>
 </head>
 <body>
 
 <h1>Keydial Config</h1>
-<p class="subtitle">Huion Keydial Mini (K20) &mdash; 256c:8251</p>
+<p class="subtitle">Huion Keydial Mini (K20)</p>
 
 <div class="toolbar">
-  <select id="profile-select"><option value="">-- load profile --</option></select>
+  <select id="profile-select"><option value="">Load profile...</option></select>
   <button class="btn-apply" id="btn-save-apply">Save &amp; Apply</button>
   <button id="btn-save">Save Only</button>
   <button id="btn-export">Export .conf</button>
@@ -315,6 +369,8 @@
   </div>
 </div>
 
+<p class="nav"><a href="/layout">View cheat sheet</a></p>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -323,11 +379,10 @@ const $$ = s => document.querySelectorAll(s);
 
 let layout = null;
 let actions = null;
-let mappings = {};      // raw_key → {id, type} or {id:'custom', raw:'...'}
-let rawMappings = {};   // raw_key → keyd string
+let mappings = {};
+let rawMappings = {};
 let selectedKey = null;
 
-// Toast
 function toast(msg, type = 'success') {
   const el = $('#toast');
   el.textContent = msg;
@@ -335,11 +390,9 @@ function toast(msg, type = 'success') {
   setTimeout(() => el.classList.remove('show'), 2500);
 }
 
-// Build the visual keydial
 function buildKeydial(container) {
   container.innerHTML = '';
 
-  // Regular rows
   layout.rows.forEach(row => {
     const rowEl = document.createElement('div');
     rowEl.className = 'key-row';
@@ -350,25 +403,22 @@ function buildKeydial(container) {
     container.appendChild(rowEl);
   });
 
-  // Bottom area: standalone keys + dial + enter
   const bottom = document.createElement('div');
   bottom.className = 'bottom-area';
 
   const bottomLeft = document.createElement('div');
   bottomLeft.className = 'bottom-left';
 
-  // Row with standalone keys
   const standaloneRow = document.createElement('div');
   standaloneRow.className = 'key-row';
   layout.standalone.forEach(rawKey => {
-    if (rawKey === 'enter') return; // enter goes on the right
+    if (rawKey === 'enter') return;
     const btn = createKeyButton(rawKey);
     standaloneRow.appendChild(btn);
   });
   bottomLeft.appendChild(standaloneRow);
   bottom.appendChild(bottomLeft);
 
-  // Dial
   const dialContainer = document.createElement('div');
   dialContainer.className = 'dial-container';
   const dial = document.createElement('div');
@@ -386,7 +436,6 @@ function buildKeydial(container) {
   dialContainer.appendChild(scrollLabel);
   bottom.appendChild(dialContainer);
 
-  // Enter key (tall)
   const enterBtn = createKeyButton('enter');
   enterBtn.classList.add('enter-btn');
   const bottomRight = document.createElement('div');
@@ -468,7 +517,6 @@ function showEditor(rawKey) {
   const currentMapping = mappings[rawKey];
   const currentId = currentMapping?.id || null;
 
-  // Passthrough option
   const ptGroup = document.createElement('div');
   ptGroup.className = 'action-group';
   const ptLabel = document.createElement('div');
@@ -485,7 +533,6 @@ function showEditor(rawKey) {
   ptGroup.appendChild(ptGrid);
   groupsEl.appendChild(ptGroup);
 
-  // Action categories
   const categories = [
     {key: 'keys', label: 'Keys'},
     {key: 'combos', label: 'Combos'},
@@ -512,14 +559,12 @@ function showEditor(rawKey) {
     groupsEl.appendChild(group);
   });
 
-  // Custom macro fields
   $('#custom-text').value = currentMapping?.type === 'custom' ? (currentMapping.raw || '') : '';
   $('#custom-enter').checked = false;
 }
 
 function setAction(rawKey, actionData) {
   mappings[rawKey] = actionData;
-  // Convert to raw keyd string
   if (actionData.id === 'passthrough') {
     delete rawMappings[rawKey];
     delete mappings[rawKey];
@@ -536,11 +581,9 @@ function setAction(rawKey, actionData) {
 }
 
 function refreshUI() {
-  // Rebuild the whole keydial to handle dual-action rendering changes
   buildKeydial($('#keydial'));
 }
 
-// Custom macro input
 $('#custom-text').addEventListener('input', () => {
   if (!selectedKey) return;
   const text = $('#custom-text').value;
@@ -553,11 +596,9 @@ $('#custom-text').addEventListener('input', () => {
 $('#custom-enter').addEventListener('change', () => {
   const text = $('#custom-text').value;
   if (!text || !selectedKey) return;
-  // Re-trigger
   $('#custom-text').dispatchEvent(new Event('input'));
 });
 
-// API calls
 async function loadConfig() {
   const [layoutRes, configRes, profilesRes] = await Promise.all([
     fetch('/api/layout').then(r => r.json()),
@@ -569,7 +610,6 @@ async function loadConfig() {
   mappings = configRes.mappings || {};
   rawMappings = configRes.raw || {};
 
-  // Populate profile dropdown
   const sel = $('#profile-select');
   profilesRes.profiles.forEach(p => {
     const opt = document.createElement('option');

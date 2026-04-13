@@ -4,27 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keydial Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0f1117;
-    --surface: #1a1d27;
-    --surface-hover: #242836;
-    --border: #2e3348;
-    --text: #e4e4e7;
-    --text-dim: #71717a;
+    --bg: #111318;
+    --surface: #1c1f2b;
+    --border: #2a2e3e;
+    --border-light: #363b50;
+    --text: #e8e8ec;
+    --text-mid: #a0a0b0;
+    --text-dim: #6b6b80;
     --accent: #60a5fa;
     --accent-dim: #1e3a5f;
     --combo: #34d399;
-    --combo-dim: #064e3b;
+    --combo-dim: #0a3d2a;
     --macro: #fbbf24;
-    --macro-dim: #78350f;
+    --macro-dim: #5c3a08;
     --key: #a78bfa;
-    --key-dim: #3b2780;
-    --radius: 8px;
-    --font: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', 'Fira Code', monospace;
+    --key-dim: #2d1f5e;
+    --radius: 10px;
+    --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
+
   body {
     font-family: var(--font);
     background: var(--bg);
@@ -33,70 +38,99 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 2rem 1rem;
+    padding: 3rem 1.5rem;
+    -webkit-font-smoothing: antialiased;
   }
 
-  header {
-    text-align: center;
-    margin-bottom: 2rem;
-  }
+  header { text-align: center; margin-bottom: 2rem; }
+
   h1 {
-    font-size: 1.4rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    margin-bottom: 0.25rem;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.3rem;
   }
+
   .subtitle {
     color: var(--text-dim);
-    font-size: 0.75rem;
-    margin-bottom: 1rem;
+    font-size: 1.05rem;
+    font-weight: 400;
+    margin-bottom: 1.25rem;
   }
 
   /* Profile tabs */
   .profile-tabs {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.4rem;
     justify-content: center;
   }
+
   .profile-tab {
     font-family: var(--font);
-    font-size: 0.7rem;
-    padding: 0.4rem 1rem;
-    border: 1px solid var(--border);
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 0.55rem 1.3rem;
+    border: 1.5px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
     color: var(--text-dim);
     cursor: pointer;
-    transition: all 0.15s;
+    transition: all 0.15s ease;
   }
   .profile-tab:hover { border-color: var(--accent); color: var(--text); }
   .profile-tab.active {
     background: var(--accent-dim);
     border-color: var(--accent);
     color: var(--accent);
+    font-weight: 600;
   }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-mid);
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+  .legend-dot.key { background: var(--key); }
+  .legend-dot.combo { background: var(--combo); }
+  .legend-dot.macro { background: var(--macro); }
+  .legend-dot.custom { background: var(--accent); }
 
   /* Device frame */
   .device {
-    width: 440px;
+    width: 580px;
     background: var(--surface);
     border: 2px solid var(--border);
-    border-radius: 24px;
-    padding: 1.5rem;
-    margin-bottom: 1.5rem;
-    position: relative;
+    border-radius: 28px;
+    padding: 2rem;
+    margin-bottom: 2rem;
   }
 
   .key-row {
     display: flex;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
   }
 
   /* Key tile */
   .key {
-    width: 88px;
-    height: 58px;
+    width: 124px;
+    height: 78px;
     border: 1.5px solid var(--border);
     border-radius: var(--radius);
     background: var(--bg);
@@ -104,26 +138,26 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 4px 6px;
-    position: relative;
-    transition: border-color 0.15s;
+    padding: 8px 10px;
+    transition: border-color 0.15s, transform 0.1s;
   }
-  .key:hover { border-color: var(--text-dim); }
+  .key:hover { border-color: var(--text-dim); transform: translateY(-1px); }
 
   .key .action {
-    font-size: 0.72rem;
+    font-size: 1rem;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 80px;
+    max-width: 110px;
     text-align: center;
-    line-height: 1.2;
+    line-height: 1.3;
   }
   .key .raw {
-    font-size: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 400;
     color: var(--text-dim);
-    margin-top: 2px;
+    margin-top: 4px;
   }
 
   /* Color by action type */
@@ -143,50 +177,55 @@
     border-color: var(--accent-dim);
   }
   .key.type-timeout .tap-label {
-    font-size: 0.6rem;
+    font-size: 0.88rem;
     font-weight: 600;
     color: var(--macro);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 80px;
+    max-width: 110px;
   }
   .key.type-timeout .tap-label::before {
     content: 'tap ';
     color: var(--text-dim);
-    font-size: 0.45rem;
+    font-size: 0.72rem;
     font-weight: 400;
   }
   .key.type-timeout .hold-label {
-    font-size: 0.6rem;
+    font-size: 0.88rem;
     font-weight: 600;
     color: var(--combo);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 80px;
+    max-width: 110px;
   }
   .key.type-timeout .hold-label::before {
     content: 'hold ';
     color: var(--text-dim);
-    font-size: 0.45rem;
+    font-size: 0.72rem;
     font-weight: 400;
   }
 
   /* Bottom area */
   .bottom-area {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.6rem;
     align-items: flex-start;
-    margin-top: 0.25rem;
+    margin-top: 0.35rem;
   }
-  .bottom-left { display: flex; gap: 0.5rem; }
+  .bottom-left { display: flex; gap: 0.6rem; }
 
   /* Dial */
-  .dial-wrap { display: flex; flex-direction: column; align-items: center; margin-left: auto; }
+  .dial-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-left: auto;
+  }
   .dial {
-    width: 84px;
-    height: 84px;
+    width: 110px;
+    height: 110px;
     border-radius: 50%;
     border: 2px solid var(--border);
     background: var(--bg);
@@ -194,72 +233,46 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 6px;
+    padding: 10px;
+    transition: border-color 0.15s;
   }
+  .dial:hover { border-color: var(--text-dim); }
   .dial .action {
-    font-size: 0.65rem;
+    font-size: 0.95rem;
     font-weight: 600;
     text-align: center;
-    line-height: 1.2;
+    line-height: 1.3;
   }
   .dial .raw {
-    font-size: 0.5rem;
-    color: var(--text-dim);
-    margin-top: 2px;
-  }
-  .dial-scroll {
-    font-size: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 400;
     color: var(--text-dim);
     margin-top: 4px;
   }
-
-  /* Enter (tall) */
-  .enter-key {
-    height: 84px;
-  }
-
-  /* Legend */
-  .legend {
-    display: flex;
-    gap: 1.25rem;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-bottom: 1rem;
-  }
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.65rem;
+  .dial-scroll {
+    font-size: 0.78rem;
     color: var(--text-dim);
+    margin-top: 6px;
   }
-  .legend-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-  }
-  .legend-dot.key { background: var(--key); }
-  .legend-dot.combo { background: var(--combo); }
-  .legend-dot.macro { background: var(--macro); }
-  .legend-dot.custom { background: var(--accent); }
 
-  /* Nav link */
+  .enter-key { height: 110px; }
+
+  /* Nav */
   .nav {
-    font-size: 0.65rem;
+    font-size: 0.95rem;
     color: var(--text-dim);
-    margin-top: 0.5rem;
   }
   .nav a {
     color: var(--accent);
     text-decoration: none;
+    font-weight: 500;
   }
   .nav a:hover { text-decoration: underline; }
 
-  /* Loading */
   .loading {
     color: var(--text-dim);
-    font-size: 0.8rem;
-    padding: 3rem;
+    font-size: 1.1rem;
+    padding: 4rem;
     text-align: center;
   }
 </style>
@@ -268,7 +281,7 @@
 
 <header>
   <h1>Keydial Layout</h1>
-  <p class="subtitle">Huion Keydial Mini (K20) &mdash; quick reference</p>
+  <p class="subtitle">Huion Keydial Mini (K20)</p>
   <div class="profile-tabs" id="profile-tabs"></div>
 </header>
 
@@ -307,7 +320,6 @@ async function init() {
     tabs.appendChild(tab);
   });
 
-  // Also add "active config" option
   const activeTab = document.createElement('button');
   activeTab.className = 'profile-tab';
   activeTab.textContent = 'active';
@@ -388,7 +400,6 @@ function render(mappings) {
   const device = document.getElementById('device');
   device.innerHTML = '';
 
-  // Regular rows
   layout.rows.forEach(row => {
     const rowEl = document.createElement('div');
     rowEl.className = 'key-row';
@@ -396,7 +407,6 @@ function render(mappings) {
     device.appendChild(rowEl);
   });
 
-  // Bottom: standalone + dial + enter
   const bottom = document.createElement('div');
   bottom.className = 'bottom-area';
 
@@ -408,7 +418,6 @@ function render(mappings) {
   });
   bottom.appendChild(left);
 
-  // Dial
   const dialWrap = document.createElement('div');
   dialWrap.className = 'dial-wrap';
   const dialInfo = labelFor(mappings[layout.dial_push]);
@@ -430,9 +439,7 @@ function render(mappings) {
   dialWrap.appendChild(scrollNote);
   bottom.appendChild(dialWrap);
 
-  // Enter
   bottom.appendChild(makeKey('enter', mappings, 'enter-key'));
-
   device.appendChild(bottom);
 }
 
