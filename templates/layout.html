@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keydial Cheat Sheet</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-hover: #242836;
+    --border: #2e3348;
+    --text: #e4e4e7;
+    --text-dim: #71717a;
+    --accent: #60a5fa;
+    --accent-dim: #1e3a5f;
+    --combo: #34d399;
+    --combo-dim: #064e3b;
+    --macro: #fbbf24;
+    --macro-dim: #78350f;
+    --key: #a78bfa;
+    --key-dim: #3b2780;
+    --radius: 8px;
+    --font: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', 'Fira Code', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
+  }
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Profile tabs */
+  .profile-tabs {
+    display: flex;
+    gap: 0.25rem;
+    justify-content: center;
+  }
+  .profile-tab {
+    font-family: var(--font);
+    font-size: 0.7rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .profile-tab:hover { border-color: var(--accent); color: var(--text); }
+  .profile-tab.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Device frame */
+  .device {
+    width: 440px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+
+  .key-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Key tile */
+  .key {
+    width: 88px;
+    height: 58px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 6px;
+    position: relative;
+    transition: border-color 0.15s;
+  }
+  .key:hover { border-color: var(--text-dim); }
+
+  .key .action {
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 80px;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .key .raw {
+    font-size: 0.5rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* Color by action type */
+  .key.type-key .action { color: var(--key); }
+  .key.type-key { border-color: var(--key-dim); }
+  .key.type-combo .action { color: var(--combo); }
+  .key.type-combo { border-color: var(--combo-dim); }
+  .key.type-macro .action { color: var(--macro); }
+  .key.type-macro { border-color: var(--macro-dim); }
+  .key.type-custom .action { color: var(--accent); }
+  .key.type-custom { border-color: var(--accent-dim); }
+  .key.type-unset .action { color: var(--text-dim); }
+
+  /* Dual-action (timeout) keys */
+  .key.type-timeout {
+    justify-content: space-between;
+    border-color: var(--accent-dim);
+  }
+  .key.type-timeout .tap-label {
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: var(--macro);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 80px;
+  }
+  .key.type-timeout .tap-label::before {
+    content: 'tap ';
+    color: var(--text-dim);
+    font-size: 0.45rem;
+    font-weight: 400;
+  }
+  .key.type-timeout .hold-label {
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: var(--combo);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 80px;
+  }
+  .key.type-timeout .hold-label::before {
+    content: 'hold ';
+    color: var(--text-dim);
+    font-size: 0.45rem;
+    font-weight: 400;
+  }
+
+  /* Bottom area */
+  .bottom-area {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin-top: 0.25rem;
+  }
+  .bottom-left { display: flex; gap: 0.5rem; }
+
+  /* Dial */
+  .dial-wrap { display: flex; flex-direction: column; align-items: center; margin-left: auto; }
+  .dial {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+  }
+  .dial .action {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .dial .raw {
+    font-size: 0.5rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .dial-scroll {
+    font-size: 0.5rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* Enter (tall) */
+  .enter-key {
+    height: 84px;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 1.25rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+  .legend-dot.key { background: var(--key); }
+  .legend-dot.combo { background: var(--combo); }
+  .legend-dot.macro { background: var(--macro); }
+  .legend-dot.custom { background: var(--accent); }
+
+  /* Nav link */
+  .nav {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    margin-top: 0.5rem;
+  }
+  .nav a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .nav a:hover { text-decoration: underline; }
+
+  /* Loading */
+  .loading {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    padding: 3rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Keydial Layout</h1>
+  <p class="subtitle">Huion Keydial Mini (K20) &mdash; quick reference</p>
+  <div class="profile-tabs" id="profile-tabs"></div>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot key"></div> Key</div>
+  <div class="legend-item"><div class="legend-dot combo"></div> Combo</div>
+  <div class="legend-item"><div class="legend-dot macro"></div> Macro / Command</div>
+  <div class="legend-item"><div class="legend-dot custom"></div> Custom</div>
+</div>
+
+<div class="device" id="device">
+  <div class="loading">Loading...</div>
+</div>
+
+<p class="nav"><a href="/">Edit mappings</a></p>
+
+<script>
+let layout = null;
+let actions = null;
+let currentProfile = 'claude-code';
+
+async function init() {
+  const [layoutRes, profilesRes] = await Promise.all([
+    fetch('/api/layout').then(r => r.json()),
+    fetch('/api/profiles').then(r => r.json()),
+  ]);
+  layout = layoutRes.layout;
+  actions = layoutRes.actions;
+
+  const tabs = document.getElementById('profile-tabs');
+  profilesRes.profiles.forEach(p => {
+    const tab = document.createElement('button');
+    tab.className = 'profile-tab' + (p.name === currentProfile ? ' active' : '');
+    tab.textContent = p.name;
+    tab.addEventListener('click', () => loadProfile(p.name));
+    tabs.appendChild(tab);
+  });
+
+  // Also add "active config" option
+  const activeTab = document.createElement('button');
+  activeTab.className = 'profile-tab';
+  activeTab.textContent = 'active';
+  activeTab.addEventListener('click', () => loadActive());
+  tabs.appendChild(activeTab);
+
+  loadProfile(currentProfile);
+}
+
+async function loadProfile(name) {
+  currentProfile = name;
+  document.querySelectorAll('.profile-tab').forEach(t => {
+    t.classList.toggle('active', t.textContent === name);
+  });
+  const res = await fetch(`/api/profiles/${name}`).then(r => r.json());
+  if (res.error) return;
+  render(res.mappings);
+}
+
+async function loadActive() {
+  document.querySelectorAll('.profile-tab').forEach(t => {
+    t.classList.toggle('active', t.textContent === 'active');
+  });
+  const res = await fetch('/api/config').then(r => r.json());
+  render(res.mappings || {});
+}
+
+function labelFor(mapping) {
+  if (!mapping) return { text: '\u2014', type: 'unset' };
+  if (mapping.type === 'timeout') {
+    return {
+      text: null,
+      type: 'timeout',
+      tap: labelFor(mapping.tap),
+      hold: labelFor(mapping.hold),
+    };
+  }
+  if (mapping.type === 'custom') return { text: mapping.raw || 'custom', type: 'custom' };
+  for (const cat of ['keys', 'combos', 'macros']) {
+    const found = actions[cat].find(a => a.id === mapping.id);
+    if (found) return { text: found.label, type: cat === 'keys' ? 'key' : cat === 'combos' ? 'combo' : 'macro' };
+  }
+  return { text: mapping.id || 'unset', type: 'unset' };
+}
+
+function makeKey(rawKey, mappings, extraClass) {
+  const info = labelFor(mappings[rawKey]);
+  const el = document.createElement('div');
+  el.className = `key type-${info.type}` + (extraClass ? ` ${extraClass}` : '');
+
+  if (info.type === 'timeout') {
+    const tap = document.createElement('div');
+    tap.className = 'tap-label';
+    tap.textContent = info.tap.text;
+    const hold = document.createElement('div');
+    hold.className = 'hold-label';
+    hold.textContent = info.hold.text;
+    const raw = document.createElement('div');
+    raw.className = 'raw';
+    raw.textContent = rawKey;
+    el.appendChild(tap);
+    el.appendChild(hold);
+    el.appendChild(raw);
+  } else {
+    const action = document.createElement('div');
+    action.className = 'action';
+    action.textContent = info.text;
+    const raw = document.createElement('div');
+    raw.className = 'raw';
+    raw.textContent = rawKey;
+    el.appendChild(action);
+    el.appendChild(raw);
+  }
+  return el;
+}
+
+function render(mappings) {
+  const device = document.getElementById('device');
+  device.innerHTML = '';
+
+  // Regular rows
+  layout.rows.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'key-row';
+    row.keys.forEach(rawKey => rowEl.appendChild(makeKey(rawKey, mappings)));
+    device.appendChild(rowEl);
+  });
+
+  // Bottom: standalone + dial + enter
+  const bottom = document.createElement('div');
+  bottom.className = 'bottom-area';
+
+  const left = document.createElement('div');
+  left.className = 'bottom-left';
+  layout.standalone.forEach(rawKey => {
+    if (rawKey === 'enter') return;
+    left.appendChild(makeKey(rawKey, mappings));
+  });
+  bottom.appendChild(left);
+
+  // Dial
+  const dialWrap = document.createElement('div');
+  dialWrap.className = 'dial-wrap';
+  const dialInfo = labelFor(mappings[layout.dial_push]);
+  const dial = document.createElement('div');
+  dial.className = 'dial';
+  const dialAction = document.createElement('div');
+  dialAction.className = 'action';
+  dialAction.style.color = `var(--${dialInfo.type === 'combo' ? 'combo' : dialInfo.type === 'macro' ? 'macro' : dialInfo.type === 'key' ? 'key' : 'accent'})`;
+  dialAction.textContent = dialInfo.text;
+  const dialRaw = document.createElement('div');
+  dialRaw.className = 'raw';
+  dialRaw.textContent = 'dial push';
+  dial.appendChild(dialAction);
+  dial.appendChild(dialRaw);
+  dialWrap.appendChild(dial);
+  const scrollNote = document.createElement('div');
+  scrollNote.className = 'dial-scroll';
+  scrollNote.textContent = 'scroll: page up/down';
+  dialWrap.appendChild(scrollNote);
+  bottom.appendChild(dialWrap);
+
+  // Enter
+  bottom.appendChild(makeKey('enter', mappings, 'enter-key'));
+
+  device.appendChild(bottom);
+}
+
+init();
+</script>
+</body>
+</html>
