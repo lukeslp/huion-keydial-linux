@@ -18,33 +18,37 @@ Browser UI  →  Flask API  →  .conf file  →  keyd-apply (sudo helper)  → 
 - A locked-down sudo helper copies the config to `/etc/keyd/` and reloads keyd
 - Flask never runs as root
 
-## Setup
+## Install
 
-Requires Python 3.11+, [keyd](https://github.com/rvaiya/keyd) v2.6+, and a Huion Keydial Mini (`256c:8251`).
+Requires Python 3.11+ and a Huion Keydial Mini (`256c:8251`). The installer handles everything else — keyd, venv, sudo helper, systemd service, desktop shortcut.
 
 ```bash
-git clone https://github.com/lukeslp/keydial-config.git
-cd keydial-config
-python3 -m venv venv && source venv/bin/activate
-pip install flask
+git clone https://github.com/lukeslp/huion-keydial-linux.git
+cd huion-keydial-linux
+./setup.sh
 ```
 
-Install the sudo helper (one-time):
+That's it. The GUI starts automatically and survives reboots. Search "Keydial" in your app launcher to open it.
+
+- **Cheat sheet**: http://localhost:8484/layout
+- **Editor**: http://localhost:8484
+
+### Manual setup
+
+If you'd rather not run the installer:
 
 ```bash
+python3 -m venv venv && source venv/bin/activate
+pip install flask
+
+# Sudo helper (lets Flask apply configs without running as root)
 sudo cp keyd-apply.sh /usr/local/bin/keyd-apply
 sudo chmod +x /usr/local/bin/keyd-apply
 echo "$USER ALL=(ALL) NOPASSWD: /usr/local/bin/keyd-apply" | sudo tee /etc/sudoers.d/keyd-apply
-```
 
-## Usage
-
-```bash
-source venv/bin/activate
+# Run manually
 python3 app.py --port 8484
 ```
-
-Open `http://localhost:8484` to edit mappings, or `http://localhost:8484/layout` for a read-only quick reference of the current profile.
 
 ### Profiles
 
@@ -78,6 +82,7 @@ Dial scroll: page up / page down (native, no remap needed)
 ## Project structure
 
 ```
+setup.sh              Installer — keyd, venv, sudo helper, systemd service, desktop shortcut
 app.py                Flask app — parse/generate keyd .conf, apply via sudo helper
 keyd-apply.sh         Copies .conf to /etc/keyd/ and runs keyd reload (sudo)
 templates/index.html  Editor UI with visual keydial layout
