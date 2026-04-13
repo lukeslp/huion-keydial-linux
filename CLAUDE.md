@@ -44,10 +44,10 @@ Discovered via `sudo keyd monitor` — these are the raw keycodes the device sen
 ```
 Row 1: k       g       l       delete
 Row 2: i       d       b       e
-Row 3: s       z       c
-Row 4: v       lctrl   lalt
-Row 5: lshift  space
-Standalone: n   enter (lower-right)
+Row 3: s       z       c       v
+Row 4: lctrl   lalt    lshift
+Row 5: space   n
+Standalone: enter (lower-right)
 Dial push: playpause
 Dial scroll: native page up/down (mouse device, no remap needed)
 ```

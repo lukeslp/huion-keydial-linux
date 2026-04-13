@@ -165,6 +165,11 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/layout")
+def layout_view():
+    return render_template("layout.html")
+
+
 @app.route("/api/layout")
 def get_layout():
     """Return the physical key layout and available actions."""
@@ -273,19 +278,6 @@ def get_profile(name):
     for raw_key, keyd_action in raw_mappings.items():
         mappings[raw_key] = action_keyd_to_id(keyd_action)
     return jsonify({"mappings": mappings, "raw": raw_mappings, "profile": name})
-
-
-@app.route("/api/custom-macro", methods=["POST"])
-def build_custom_macro():
-    """Convert a text string to keyd macro syntax."""
-    data = request.json
-    text = data.get("text", "")
-    press_enter = data.get("enter", False)
-    if not text:
-        return jsonify({"error": "No text provided"}), 400
-    chars = " ".join(c if c != " " else "space" for c in text)
-    macro = f"macro({chars}{' enter' if press_enter else ''})"
-    return jsonify({"macro": macro})
 
 
 if __name__ == "__main__":

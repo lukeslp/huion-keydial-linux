@@ -182,7 +182,6 @@
   }
 
   .enter-btn {
-    width: 80px;
     height: 80px;
   }
 
@@ -547,7 +546,7 @@ $('#custom-text').addEventListener('input', () => {
   const text = $('#custom-text').value;
   if (!text) return;
   const pressEnter = $('#custom-enter').checked;
-  const chars = text.split('').map(c => c === ' ' ? 'space' : c === '/' ? '/' : c).join(' ');
+  const chars = text.split('').map(c => c === ' ' ? 'space' : c).join(' ');
   const macro = `macro(${chars}${pressEnter ? ' enter' : ''})`;
   setAction(selectedKey, {id: 'custom', type: 'custom', raw: macro});
 });
@@ -616,7 +615,7 @@ $('#btn-save').addEventListener('click', async () => {
 });
 
 $('#btn-export').addEventListener('click', () => {
-  const lines = [`# Keydial Mini config`, `# Exported from keydial-config`, '', '[ids]', '256c:8251', '', '[main]', ''];
+  const lines = [`# Keydial Mini config`, `# Exported from keydial-config`, '', '[ids]', layout.device_id, '', '[main]', ''];
   for (const [k, v] of Object.entries(rawMappings)) {
     lines.push(`${k} = ${v}`);
   }
