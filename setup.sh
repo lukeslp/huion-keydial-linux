@@ -1,11 +1,15 @@
 #!/bin/bash
 # Installer for keydial-config — Huion Keydial Mini (K20) on Linux
 # Installs keyd, Python venv, sudo helper, systemd service, desktop shortcut
+# Package installs use apt (Debian, Ubuntu and derivatives). On other
+# distributions, install python3-venv equivalents and keyd first.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PORT=8484
 SERVICE_NAME="keydial-config"
+KEYD_TAG="v2.6.0"
+HELPER=/usr/local/bin/keyd-apply
 
 GREEN='\033[0;32m'
 RED='\033[0;31m'
@@ -16,6 +20,10 @@ RESET='\033[0m'
 step()  { echo -e "\n${GREEN}${BOLD}>>>${RESET} $1"; }
 detail() { echo -e "    ${DIM}$1${RESET}"; }
 fail()  { echo -e "${RED}${BOLD}>>> $1${RESET}" >&2; exit 1; }
+apt_install() {
+    command -v apt-get &>/dev/null || fail "Please install: $* (this installer only knows apt)"
+    sudo apt-get install -y "$@"
+}
 
 # ── Python ──────────────────────────────────────────────────────────
 
@@ -30,7 +38,7 @@ detail "Python $PY_VER"
 # Make sure python3-venv is available
 if ! python3 -m venv --help &>/dev/null; then
     step "Installing python3-venv"
-    sudo apt-get install -y python3-venv
+    apt_install python3-venv
 fi
 
 # ── keyd ────────────────────────────────────────────────────────────
@@ -39,13 +47,13 @@ step "Checking keyd"
 if command -v keyd &>/dev/null; then
     detail "keyd already installed"
 else
-    step "Installing keyd from source"
-    sudo apt-get install -y build-essential git
+    step "Installing keyd $KEYD_TAG from source"
+    apt_install build-essential git
 
     KEYD_TMP=$(mktemp -d)
     trap "rm -rf '$KEYD_TMP'" EXIT
 
-    git clone --depth 1 https://github.com/rvaiya/keyd "$KEYD_TMP/keyd"
+    git clone --depth 1 --branch "$KEYD_TAG" https://github.com/rvaiya/keyd "$KEYD_TMP/keyd"
     make -C "$KEYD_TMP/keyd"
     sudo make -C "$KEYD_TMP/keyd" install
     sudo systemctl enable keyd
@@ -68,16 +76,26 @@ detail "Flask installed in venv"
 # ── Sudo helper ─────────────────────────────────────────────────────
 
 step "Installing sudo helper"
-sudo cp "$SCRIPT_DIR/keyd-apply.sh" /usr/local/bin/keyd-apply
-sudo chmod +x /usr/local/bin/keyd-apply
+# The helper runs as root, so it must use the system interpreter, never a
+# python3 found on the user's PATH (pyenv, venv, ~/.local).
+[ -x /usr/bin/python3 ] || fail "/usr/bin/python3 not found (the sudo helper needs the system Python)"
+[ "$(stat -c %u /usr/bin/python3)" = "0" ] || fail "/usr/bin/python3 is not owned by root"
+sudo install -o root -g root -m 0755 "$SCRIPT_DIR/keyd_apply.py" "$HELPER"
 
+# NOPASSWD for this one helper only, and only with no arguments ("").
+# The helper reads the config on stdin and refuses anything but Keydial bindings.
+[[ "$USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || fail "Unusual user name '$USER'; add the sudoers rule by hand"
 SUDOERS_FILE="/etc/sudoers.d/keyd-apply"
-SUDOERS_LINE="$USER ALL=(ALL) NOPASSWD: /usr/local/bin/keyd-apply"
-if ! sudo grep -qF "$SUDOERS_LINE" "$SUDOERS_FILE" 2>/dev/null; then
-    echo "$SUDOERS_LINE" | sudo tee "$SUDOERS_FILE" >/dev/null
-    sudo chmod 440 "$SUDOERS_FILE"
+SUDOERS_TMP=$(mktemp)
+echo "$USER ALL=(root) NOPASSWD: $HELPER \"\"" > "$SUDOERS_TMP"
+if ! sudo cmp -s "$SUDOERS_TMP" "$SUDOERS_FILE" 2>/dev/null; then
+    sudo visudo -cf "$SUDOERS_TMP" >/dev/null || { rm -f "$SUDOERS_TMP"; fail "sudoers rule failed visudo check"; }
+    sudo install -o root -g root -m 0440 "$SUDOERS_TMP" "$SUDOERS_FILE"
 fi
-detail "keyd-apply with NOPASSWD for $USER"
+rm -f "$SUDOERS_TMP"
+detail "keyd-apply with NOPASSWD for $USER (no arguments)"
+detail "Configs go to /etc/keyd/keydial.conf; an old /etc/keyd/default.conf written by"
+detail "earlier versions is renamed to default.conf.keydial-old on the first apply"
 
 # ── Systemd user service ────────────────────────────────────────────
 
@@ -92,7 +110,7 @@ After=network.target
 [Service]
 Type=simple
 WorkingDirectory=$SCRIPT_DIR
-ExecStart=$SCRIPT_DIR/venv/bin/python3 $SCRIPT_DIR/app.py --port $PORT
+ExecStart="$SCRIPT_DIR/venv/bin/python3" "$SCRIPT_DIR/app.py" --port $PORT
 Restart=on-failure
 RestartSec=5
 

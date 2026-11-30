@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Keydial Cheat Sheet</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/fonts/fonts.css">
 <style>
   :root {
     --bg: #111318;
@@ -15,7 +14,7 @@
     --border-light: #363b50;
     --text: #e8e8ec;
     --text-mid: #a0a0b0;
-    --text-dim: #6b6b80;
+    --text-dim: #8b8ba0;
     --accent: #60a5fa;
     --accent-dim: #1e3a5f;
     --combo: #34d399;
@@ -61,6 +60,7 @@
   /* Profile tabs */
   .profile-tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.4rem;
     justify-content: center;
   }
@@ -78,6 +78,10 @@
     transition: all 0.15s ease;
   }
   .profile-tab:hover { border-color: var(--accent); color: var(--text); }
+  .profile-tab:focus-visible, .nav a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
   .profile-tab.active {
     background: var(--accent-dim);
     border-color: var(--accent);
@@ -106,14 +110,16 @@
     height: 10px;
     border-radius: 3px;
   }
-  .legend-dot.key { background: var(--key); }
-  .legend-dot.combo { background: var(--combo); }
-  .legend-dot.macro { background: var(--macro); }
-  .legend-dot.custom { background: var(--accent); }
+  .legend-dot.swatch-key { background: var(--key); }
+  .legend-dot.swatch-combo { background: var(--combo); }
+  .legend-dot.swatch-macro { background: var(--macro); }
+  .legend-dot.swatch-custom { background: var(--accent); }
 
   /* Device frame */
   .device {
     width: 580px;
+    max-width: 100%;
+    overflow-x: auto;
     background: var(--surface);
     border: 2px solid var(--border);
     border-radius: 28px;
@@ -126,6 +132,9 @@
     gap: 0.6rem;
     margin-bottom: 0.6rem;
   }
+  /* Keep the tiles at full size in narrow windows; the frame scrolls instead.
+     512px = 580px frame minus 2rem padding and 2px border on each side. */
+  .device > .key-row, .device > .bottom-area { min-width: 512px; }
 
   /* Key tile */
   .key {
@@ -286,10 +295,10 @@
 </header>
 
 <div class="legend">
-  <div class="legend-item"><div class="legend-dot key"></div> Key</div>
-  <div class="legend-item"><div class="legend-dot combo"></div> Combo</div>
-  <div class="legend-item"><div class="legend-dot macro"></div> Macro / Command</div>
-  <div class="legend-item"><div class="legend-dot custom"></div> Custom</div>
+  <div class="legend-item"><div class="legend-dot swatch-key"></div> Key</div>
+  <div class="legend-item"><div class="legend-dot swatch-combo"></div> Combo</div>
+  <div class="legend-item"><div class="legend-dot swatch-macro"></div> Macro / Command</div>
+  <div class="legend-item"><div class="legend-dot swatch-custom"></div> Custom</div>
 </div>
 
 <div class="device" id="device">
@@ -314,14 +323,18 @@ async function init() {
   const tabs = document.getElementById('profile-tabs');
   profilesRes.profiles.forEach(p => {
     const tab = document.createElement('button');
+    tab.type = 'button';
     tab.className = 'profile-tab' + (p.name === currentProfile ? ' active' : '');
+    tab.setAttribute('aria-pressed', p.name === currentProfile ? 'true' : 'false');
     tab.textContent = p.name;
     tab.addEventListener('click', () => loadProfile(p.name));
     tabs.appendChild(tab);
   });
 
   const activeTab = document.createElement('button');
+  activeTab.type = 'button';
   activeTab.className = 'profile-tab';
+  activeTab.setAttribute('aria-pressed', 'false');
   activeTab.textContent = 'active';
   activeTab.addEventListener('click', () => loadActive());
   tabs.appendChild(activeTab);
@@ -333,8 +346,9 @@ async function loadProfile(name) {
   currentProfile = name;
   document.querySelectorAll('.profile-tab').forEach(t => {
     t.classList.toggle('active', t.textContent === name);
+    t.setAttribute('aria-pressed', t.textContent === name ? 'true' : 'false');
   });
-  const res = await fetch(`/api/profiles/${name}`).then(r => r.json());
+  const res = await fetch(`/api/profiles/${encodeURIComponent(name)}`).then(r => r.json());
   if (res.error) return;
   render(res.mappings);
 }
@@ -342,6 +356,7 @@ async function loadProfile(name) {
 async function loadActive() {
   document.querySelectorAll('.profile-tab').forEach(t => {
     t.classList.toggle('active', t.textContent === 'active');
+    t.setAttribute('aria-pressed', t.textContent === 'active' ? 'true' : 'false');
   });
   const res = await fetch('/api/config').then(r => r.json());
   render(res.mappings || {});

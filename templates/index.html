@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Keydial Config</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/fonts/fonts.css">
 <style>
   :root {
     --bg: #111318;
@@ -16,7 +15,7 @@
     --border-light: #363b50;
     --text: #e8e8ec;
     --text-mid: #a0a0b0;
-    --text-dim: #6b6b80;
+    --text-dim: #8b8ba0;
     --accent: #60a5fa;
     --accent-dim: #1e3a5f;
     --success: #34d399;
@@ -86,6 +85,8 @@
   .keydial {
     position: relative;
     width: 580px;
+    max-width: 100%;
+    overflow-x: auto;
     background: var(--surface);
     border: 2px solid var(--border);
     border-radius: 28px;
@@ -99,6 +100,9 @@
     margin-bottom: 0.6rem;
     justify-content: flex-start;
   }
+  /* Keep the tiles at full size in narrow windows; the frame scrolls instead.
+     512px = 580px frame minus 2rem padding and 2px border on each side. */
+  .keydial > .key-row, .keydial > .bottom-area { min-width: 512px; }
 
   .key-btn {
     width: 124px;
@@ -114,6 +118,7 @@
     justify-content: center;
     font-family: var(--font);
     font-size: 0.95rem;
+    padding: 0;
     transition: all 0.15s ease;
     position: relative;
     user-select: none;
@@ -191,6 +196,7 @@
     justify-content: center;
     font-family: var(--font);
     font-size: 0.95rem;
+    padding: 0;
     transition: all 0.15s ease;
     position: relative;
   }
@@ -214,6 +220,7 @@
   /* Editor panel */
   .editor {
     width: 580px;
+    max-width: 100%;
     background: var(--surface);
     border: 2px solid var(--border);
     border-radius: var(--radius);
@@ -322,6 +329,12 @@
   }
   .nav a:hover { text-decoration: underline; }
 
+  .key-btn:focus-visible, .dial:focus-visible, .action-option:focus-visible,
+  .toolbar button:focus-visible, .toolbar select:focus-visible, .nav a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   /* Status toast */
   .toast {
     position: fixed;
@@ -349,7 +362,7 @@
 <p class="subtitle">Huion Keydial Mini (K20)</p>
 
 <div class="toolbar">
-  <select id="profile-select"><option value="">Load profile...</option></select>
+  <select id="profile-select" aria-label="Load profile"><option value="">Load profile...</option></select>
   <button class="btn-apply" id="btn-save-apply">Save &amp; Apply</button>
   <button id="btn-save">Save Only</button>
   <button id="btn-export">Export .conf</button>
@@ -361,9 +374,9 @@
   <h3>Editing: <span class="editing-key" id="editing-key-name"></span></h3>
   <div id="action-groups"></div>
   <div class="action-group">
-    <div class="action-group-label">Custom Macro (type text)</div>
+    <div class="action-group-label" id="custom-text-label">Custom Macro (type text)</div>
     <div class="custom-macro">
-      <input type="text" id="custom-text" placeholder="e.g. /my-command">
+      <input type="text" id="custom-text" aria-labelledby="custom-text-label" placeholder="e.g. /my-command">
       <label><input type="checkbox" id="custom-enter"> +Enter</label>
     </div>
   </div>
@@ -371,7 +384,7 @@
 
 <p class="nav"><a href="/layout">View cheat sheet</a></p>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -382,6 +395,7 @@ let actions = null;
 let mappings = {};
 let rawMappings = {};
 let selectedKey = null;
+let currentProfile = null;
 
 function toast(msg, type = 'success') {
   const el = $('#toast');
@@ -421,13 +435,16 @@ function buildKeydial(container) {
 
   const dialContainer = document.createElement('div');
   dialContainer.className = 'dial-container';
-  const dial = document.createElement('div');
+  const dial = document.createElement('button');
+  dial.type = 'button';
   dial.className = 'dial';
   dial.dataset.rawKey = layout.dial_push;
   const dialLabel = document.createElement('div');
   dialLabel.className = 'key-label';
   dialLabel.textContent = getActionLabel(layout.dial_push);
   dial.appendChild(dialLabel);
+  dial.setAttribute('aria-label', `Dial push: ${getActionLabel(layout.dial_push)}`);
+  markSelected(dial, layout.dial_push === selectedKey);
   dial.addEventListener('click', () => selectKey(layout.dial_push, dial));
   dialContainer.appendChild(dial);
   const scrollLabel = document.createElement('div');
@@ -446,8 +463,14 @@ function buildKeydial(container) {
   container.appendChild(bottom);
 }
 
+function markSelected(el, on) {
+  el.classList.toggle('selected', on);
+  el.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+
 function createKeyButton(rawKey) {
-  const btn = document.createElement('div');
+  const btn = document.createElement('button');
+  btn.type = 'button';
   btn.className = 'key-btn';
   btn.dataset.rawKey = rawKey;
 
@@ -474,6 +497,11 @@ function createKeyButton(rawKey) {
   raw.textContent = rawKey;
 
   btn.appendChild(raw);
+  const label = m && m.type === 'timeout'
+    ? `tap ${getLabelForAction(m.tap)}, hold ${getLabelForAction(m.hold)}`
+    : getActionLabel(rawKey);
+  btn.setAttribute('aria-label', `${rawKey}: ${label}`);
+  markSelected(btn, rawKey === selectedKey);
   btn.addEventListener('click', () => selectKey(rawKey, btn));
   return btn;
 }
@@ -500,13 +528,51 @@ function getLabelForAction(m) {
 }
 
 function selectKey(rawKey, element) {
-  $$('.key-btn.selected, .dial.selected').forEach(el => el.classList.remove('selected'));
-  element.classList.add('selected');
+  $$('.key-btn.selected, .dial.selected').forEach(el => markSelected(el, false));
+  markSelected(element, true);
   selectedKey = rawKey;
   showEditor(rawKey);
 }
 
-function showEditor(rawKey) {
+// Typed text <-> keyd macro, one key press per character. Characters keyd
+// reads as syntax are spelled as keys. Same table as TEXT_KEYS in app.py;
+// the server rebuilds the macro from the text it is sent.
+const TEXT_KEYS = {' ': 'space', '\\': 'backslash', '(': 'S-9', ')': 'S-0'};
+const KEY_TEXT = Object.fromEntries(Object.entries(TEXT_KEYS).map(([c, k]) => [k, c]));
+
+function textToMacro(text, pressEnter) {
+  const tokens = [...text].map(c => TEXT_KEYS[c] || c);
+  if (pressEnter) tokens.push('enter');
+  return `macro(${tokens.join(' ')})`;
+}
+
+function macroToText(raw) {
+  const m = /^macro\((.*)\)$/.exec(raw || '');
+  if (!m) return null;
+  const tokens = m[1].split(' ');
+  let enter = false;
+  if (tokens.length > 1 && tokens[tokens.length - 1] === 'enter') { tokens.pop(); enter = true; }
+  let text = '';
+  for (const t of tokens) {
+    if (KEY_TEXT[t]) text += KEY_TEXT[t];
+    else if ([...t].length === 1) text += t;
+    else return null;
+  }
+  return {text, enter};
+}
+
+function makeOption(label, active, actionId, onChoose) {
+  const opt = document.createElement('button');
+  opt.type = 'button';
+  opt.className = `action-option${active ? ' active' : ''}`;
+  opt.setAttribute('aria-pressed', active ? 'true' : 'false');
+  opt.dataset.actionId = actionId;
+  opt.textContent = label;
+  opt.addEventListener('click', onChoose);
+  return opt;
+}
+
+function showEditor(rawKey, keepInput = false) {
   const editor = $('#editor');
   editor.classList.add('visible');
   $('#editing-key-name').textContent = rawKey;
@@ -525,11 +591,8 @@ function showEditor(rawKey) {
   ptGroup.appendChild(ptLabel);
   const ptGrid = document.createElement('div');
   ptGrid.className = 'action-grid';
-  const ptOpt = document.createElement('div');
-  ptOpt.className = `action-option${currentId === 'passthrough' || !currentMapping ? ' active' : ''}`;
-  ptOpt.textContent = 'Passthrough';
-  ptOpt.addEventListener('click', () => setAction(rawKey, {id: 'passthrough', type: 'special'}));
-  ptGrid.appendChild(ptOpt);
+  ptGrid.appendChild(makeOption('Passthrough', currentId === 'passthrough' || !currentMapping, 'passthrough',
+    () => setAction(rawKey, {id: 'passthrough', type: 'special'})));
   ptGroup.appendChild(ptGrid);
   groupsEl.appendChild(ptGroup);
 
@@ -549,21 +612,23 @@ function showEditor(rawKey) {
     const grid = document.createElement('div');
     grid.className = 'action-grid';
     actions[cat.key].forEach(action => {
-      const opt = document.createElement('div');
-      opt.className = `action-option${currentId === action.id ? ' active' : ''}`;
-      opt.textContent = action.label;
-      opt.addEventListener('click', () => setAction(rawKey, {id: action.id, type: cat.key.replace(/s$/, '')}));
-      grid.appendChild(opt);
+      grid.appendChild(makeOption(action.label, currentId === action.id, action.id,
+        () => setAction(rawKey, {id: action.id, type: cat.key.replace(/s$/, '')})));
     });
     group.appendChild(grid);
     groupsEl.appendChild(group);
   });
 
-  $('#custom-text').value = currentMapping?.type === 'custom' ? (currentMapping.raw || '') : '';
-  $('#custom-enter').checked = false;
+  if (!keepInput) {
+    const typed = currentMapping?.type === 'custom' ? macroToText(currentMapping.raw) : null;
+    $('#custom-text').value = typed ? typed.text : '';
+    $('#custom-enter').checked = typed ? typed.enter : false;
+  }
 }
 
-function setAction(rawKey, actionData) {
+function setAction(rawKey, actionData, fromInput = false) {
+  const active = document.activeElement;
+  const focusedOption = active && active.closest && active.closest('#action-groups') ? active.dataset.actionId : null;
   mappings[rawKey] = actionData;
   if (actionData.id === 'passthrough') {
     delete rawMappings[rawKey];
@@ -577,7 +642,11 @@ function setAction(rawKey, actionData) {
     }
   }
   refreshUI();
-  showEditor(rawKey);
+  showEditor(rawKey, fromInput);
+  if (focusedOption) {
+    const target = [...$$('#action-groups .action-option')].find(o => o.dataset.actionId === focusedOption);
+    if (target) target.focus();
+  }
 }
 
 function refreshUI() {
@@ -588,10 +657,8 @@ $('#custom-text').addEventListener('input', () => {
   if (!selectedKey) return;
   const text = $('#custom-text').value;
   if (!text) return;
-  const pressEnter = $('#custom-enter').checked;
-  const chars = text.split('').map(c => c === ' ' ? 'space' : c).join(' ');
-  const macro = `macro(${chars}${pressEnter ? ' enter' : ''})`;
-  setAction(selectedKey, {id: 'custom', type: 'custom', raw: macro});
+  const enter = $('#custom-enter').checked;
+  setAction(selectedKey, {id: 'custom', type: 'custom', raw: textToMacro(text, enter), text, enter}, true);
 });
 $('#custom-enter').addEventListener('change', () => {
   const text = $('#custom-text').value;
@@ -624,8 +691,9 @@ async function loadConfig() {
 $('#profile-select').addEventListener('change', async (e) => {
   const name = e.target.value;
   if (!name) return;
-  const res = await fetch(`/api/profiles/${name}`).then(r => r.json());
+  const res = await fetch(`/api/profiles/${encodeURIComponent(name)}`).then(r => r.json());
   if (res.error) { toast(res.error, 'error'); return; }
+  currentProfile = name;
   mappings = res.mappings;
   rawMappings = res.raw;
   refreshUI();
@@ -633,25 +701,40 @@ $('#profile-select').addEventListener('change', async (e) => {
   toast(`Loaded profile: ${name}`);
 });
 
+async function saveConfig(apply) {
+  // Typed text goes to the server as text; it builds the key presses itself.
+  const payload = {};
+  for (const [k, v] of Object.entries(rawMappings)) {
+    const m = mappings[k];
+    payload[k] = m && m.type === 'custom' && typeof m.text === 'string'
+      ? {id: 'text', text: m.text, enter: !!m.enter}
+      : v;
+  }
+  const body = {mappings: payload, apply};
+  if (currentProfile) body.profile = currentProfile;
+  try {
+    const r = await fetch('/api/config', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body),
+    });
+    return await r.json();
+  } catch (e) {
+    return {saved: false, error: String(e)};
+  }
+}
+
 $('#btn-save-apply').addEventListener('click', async () => {
-  const res = await fetch('/api/config', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({mappings: rawMappings, apply: true}),
-  }).then(r => r.json());
+  const res = await saveConfig(true);
   if (res.applied) toast('Saved and applied!');
   else if (res.saved) toast('Saved but could not apply: ' + (res.error || ''), 'error');
-  else toast('Save failed', 'error');
+  else toast('Save failed: ' + (res.error || 'unknown error'), 'error');
 });
 
 $('#btn-save').addEventListener('click', async () => {
-  const res = await fetch('/api/config', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({mappings: rawMappings, apply: false}),
-  }).then(r => r.json());
+  const res = await saveConfig(false);
   if (res.saved) toast('Config saved');
-  else toast('Save failed', 'error');
+  else toast('Save failed: ' + (res.error || 'unknown error'), 'error');
 });
 
 $('#btn-export').addEventListener('click', () => {
