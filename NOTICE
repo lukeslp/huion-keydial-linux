@@ -1,0 +1,8 @@
+Third-party material in this repository
+
+Plus Jakarta Sans (static/fonts/*.woff2)
+  Copyright 2020 The Plus Jakarta Sans Project Authors
+  (https://github.com/tokotype/PlusJakartaSans)
+  Licensed under the SIL Open Font License, Version 1.1: static/fonts/OFL.txt
+  Files taken from the Fontsource package
+  @fontsource-variable/plus-jakarta-sans 5.3.0 (latin and latin-ext subsets).
