@@ -38,7 +38,7 @@ If keyd is missing, the installer builds keyd v2.6.0 from source.
 
 ### Updating
 
-Pull and run `./setup.sh` again. It replaces the sudo helper and the sudoers rule. Earlier versions wrote the Keydial config to `/etc/keyd/default.conf`; the first apply with the new helper renames that file to `default.conf.keydial-old` if it was written by this tool, and refuses to apply (with a message naming the file) if some other config also lists the Keydial.
+Pull and run `./setup.sh` again. It replaces the sudo helper and the sudoers rule. If you installed before November 30, 2026, do this now: the earlier helper and its sudoers rule let any program running as you install a keyd config that keyd would act on as root. Earlier versions wrote the Keydial config to `/etc/keyd/default.conf`; the first apply with the new helper renames that file to `default.conf.keydial-old` if it was written by this tool, and refuses to apply (with a message naming the file) if some other config also lists the Keydial.
 
 ### Manual setup
 
