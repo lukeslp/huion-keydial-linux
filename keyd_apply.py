@@ -252,6 +252,8 @@ def check_other_configs(keyd_dir):
         if not name.endswith(".conf") or name == TARGET_NAME:
             continue
         path = os.path.join(keyd_dir, name)
+        if not os.path.isfile(path):
+            continue
         try:
             with open(path, encoding="utf-8", errors="replace") as f:
                 text = f.read(MAX_CONFIG_BYTES * 4)
