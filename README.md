@@ -16,7 +16,7 @@ Browser UI  →  Flask API (127.0.0.1)  →  validated .conf  →  sudo keyd-app
 
 - Flask reads and writes keyd `.conf` files and never runs as root
 - The server only listens on loopback, ignores requests whose `Host` is not a loopback name (DNS rebinding), and refuses cross-site or non-JSON writes
-- The sudo helper (`keyd_apply.py`, installed as `/usr/local/bin/keyd-apply`) takes no arguments, reads the config on stdin and checks it again as root: one `[ids]` entry for the Keydial, a `[main]` section, and bindings for the Keydial's own buttons to keys, combos, macros, tap/hold `timeout()` pairs or modifier layers. keyd's `command()` (which runs shell commands as root), `include`, other sections and other devices are refused
+- The sudo helper (`keyd_apply.py`, installed as `/usr/local/bin/keyd-apply`) takes no arguments, reads the config on stdin and checks it again as root: one `[ids]` entry for the Keydial, a `[main]` section, and bindings for the Keydial's own buttons to keys, combos, macros, tap/hold `timeout()` pairs or modifier layers. every key and macro token must be a keyd key name, a delay or a single character, so typed text reaches keyd only as key presses. keyd's `command()` (which runs shell commands as root), `include`, other sections and other devices are refused
 - The config is written to its own file, `/etc/keyd/keydial.conf`, so an existing `/etc/keyd/default.conf` for your keyboard is left alone
 
 ## Install

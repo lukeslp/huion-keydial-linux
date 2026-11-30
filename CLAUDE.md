@@ -37,6 +37,7 @@ gsettings set org.gnome.desktop.wm.keybindings switch-to-workspace-3 "['<Super>3
   validates it as root (only `[ids]` = the Keydial, `[main]`, Keydial buttons, keys/macros/`timeout()`/modifier
   `layer()`), writes `/etc/keyd/keydial.conf` atomically and runs `keyd reload`.
 - Never allow keyd's `command()` (runs as root), `include`, extra sections, or other device ids.
+- Validation is allowlist-only: key and macro tokens must be keyd key names (`KEY_NAMES`), modifier combos of them, `NNNms` delays or one printable character; no parentheses inside tokens; typed text is sent as `{"id": "text"}` and turned into key presses on the server (`text_to_macro`).
 - The helper must stay standard-library only and must not import from the repo when run as root.
 - `app.py` imports the same validator, so UI and helper agree. Add a test in `tests/` for any new action type.
 
