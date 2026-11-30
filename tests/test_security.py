@@ -23,11 +23,8 @@ ORIGIN = "http://127.0.0.1:8484"
 
 
 def type_text(text, enter=False):
-    """Python copy of textToMacro() in templates/index.html."""
-    tokens = ["space" if c == " " else "backslash" if c == "\\" else c for c in text]
-    if enter:
-        tokens.append("enter")
-    return f"macro({' '.join(tokens)})"
+    """The server's typed-text conversion (the editor's textToMacro() uses the same table)."""
+    return appmod.text_to_macro(text, enter)
 
 
 @pytest.fixture
@@ -84,14 +81,69 @@ def test_catalog_ids_and_objects_still_accepted(client):
 
 def test_typed_text_with_every_printable_ascii_character_is_valid():
     text = "".join(chr(c) for c in range(0x20, 0x7f))
-    validate_action(type_text(text, enter=True))
-    validate_action(type_text("héllo wörld"))
+    macro = type_text(text, enter=True)
+    validate_action(macro)
+    assert "S-9" in macro and "S-0" in macro and "backslash" in macro
+    validate_action(type_text("héllo wörld — ¿qué?"))
+
+
+def test_editor_text_table_matches_server():
+    html = (REPO / "templates" / "index.html").read_text()
+    assert "const TEXT_KEYS = {' ': 'space', '\\\\': 'backslash', '(': 'S-9', ')': 'S-0'};" in html
+    assert appmod.TEXT_KEYS == {" ": "space", "\\": "backslash", "(": "S-9", ")": "S-0"}
+
+
+def test_typed_text_object_is_turned_into_key_presses(client):
+    r = post(client, "/api/config", {"mappings": {
+        "k": {"id": "text", "text": "command(id)", "enter": True}}})
+    assert r.status_code == 200, r.get_json()
+    line = appmod.parse_keyd_conf(client.active.read_text())["k"]
+    assert line == "macro(c o m m a n d S-9 i d S-0 enter)"
+    assert "command(" not in client.active.read_text()
+
+
+@pytest.mark.parametrize("value", [
+    {"id": "text", "text": ""},
+    {"id": "text", "text": None},
+    {"id": "text", "text": "x" * 201},
+    {"id": "text", "text": "a\nb"},
+    {"id": "text", "text": "（"},
+])
+def test_bad_typed_text_refused(client, value):
+    r = post(client, "/api/config", {"mappings": {"k": value}})
+    assert r.status_code == 400
+    assert not client.active.exists()
 
 
 # --- Hostile requests -----------------------------------------------------------
 
 HOSTILE_ACTIONS = [
     "command(touch /tmp/pwned)",
+    "command(id)",
+    "Command(id)",
+    "cOmMaNd(id)",
+    "COMMAND(id)",
+    "macro(command(id))",
+    "macro(a command(id))",
+    "macro(a Command(id))",
+    "macro(c o m m a n d ( i d ))",       # parens must be typed as S-9 / S-0
+    "macro(a ( b)",
+    "macro(a ) b)",
+    "command\uff08id\uff09",              # fullwidth parentheses
+    "macro(a \uff08 b)",
+    "\uff43\uff4f\uff4d\uff4d\uff41\uff4e\uff44(id)",   # fullwidth letters
+    "macro(macro(a))",
+    "macro(layer(meta))",
+    "macro(timeout(a, 1, b))",
+    "macro(noop)",
+    "macro(Hello)",                       # multi-character text is not a key name
+    "macro(" + "x" * 40 + ")",            # overlong token
+    "C-commandx",
+    "escape = command(id)",
+    "macro(a) = command(id)",
+    "macro(a = command(id))",
+    "include common",
+    "[ids]",
     "timeout(command(id), 200, a)",
     "timeout(a, 200, command(id))",
     "macro2(10, 10, command(id))",
@@ -124,6 +176,7 @@ def test_hostile_actions_refused(client, action):
 
 @pytest.mark.parametrize("key", [
     "a", "capslock", "k\n[ids]\n*\n[main]\na", "include common", "[global]", "k ", "",
+    "k = command(id) #", "=", "k=", "[main]", "k\r", "ｋ",
 ])
 def test_unknown_or_injected_keys_refused(client, key):
     r = post(client, "/api/config", {"mappings": {key: "escape"}, "apply": True})
@@ -267,6 +320,13 @@ def test_shipped_profiles_validate(path):
     GOOD + "g = up\tdown\n",
     GOOD + "\x00",
     GOOD + "# " + "x" * (70 * 1024) + "\n",
+    GOOD + "# command(id) in a comment\n",
+    GOOD + "# Command(id)\n",
+    GOOD + "g = macro(command(id))\n",
+    GOOD + "g = macro(a ( b)\n",
+    GOOD + "g = Hello\n",
+    GOOD + "g = macro(\uff08)\n",
+    "# \uff43\uff4f\uff4d\uff4d\uff41\uff4e\uff44\uff08\n" + GOOD,
 ])
 def test_bad_configs_refused(text):
     with pytest.raises(ConfigError):
@@ -313,6 +373,11 @@ def test_helper_requires_root():
     b"\xff\xfe" + GOOD.encode(),
     ("[ids]\n*\n\n[main]\na = command(id)\n").encode(),
     (GOOD + "g = command(curl x | sh)\n").encode(),
+    (GOOD + "g = macro(command(id))\n").encode(),
+    (GOOD + "g = macro(a cOmMaNd(id))\n").encode(),
+    (GOOD + "# command(id)\n").encode(),
+    (GOOD + "g = macro(\uff08)\n").encode(),
+    (GOOD + "g\n[ids]\n*\n[main]\na = up\n").encode(),
     b"x" * (keyd_apply.MAX_CONFIG_BYTES + 1),
 ])
 def test_helper_refuses_hostile_input(tmp_path, data):

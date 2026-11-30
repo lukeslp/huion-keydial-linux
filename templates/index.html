@@ -534,10 +534,14 @@ function selectKey(rawKey, element) {
   showEditor(rawKey);
 }
 
-// Typed text <-> keyd macro. Each character is its own token; keyd knows
-// shifted symbols by name, so only space and backslash need spelling out.
+// Typed text <-> keyd macro, one key press per character. Characters keyd
+// reads as syntax are spelled as keys. Same table as TEXT_KEYS in app.py;
+// the server rebuilds the macro from the text it is sent.
+const TEXT_KEYS = {' ': 'space', '\\': 'backslash', '(': 'S-9', ')': 'S-0'};
+const KEY_TEXT = Object.fromEntries(Object.entries(TEXT_KEYS).map(([c, k]) => [k, c]));
+
 function textToMacro(text, pressEnter) {
-  const tokens = [...text].map(c => c === ' ' ? 'space' : c === '\\' ? 'backslash' : c);
+  const tokens = [...text].map(c => TEXT_KEYS[c] || c);
   if (pressEnter) tokens.push('enter');
   return `macro(${tokens.join(' ')})`;
 }
@@ -550,8 +554,7 @@ function macroToText(raw) {
   if (tokens.length > 1 && tokens[tokens.length - 1] === 'enter') { tokens.pop(); enter = true; }
   let text = '';
   for (const t of tokens) {
-    if (t === 'space') text += ' ';
-    else if (t === 'backslash') text += '\\';
+    if (KEY_TEXT[t]) text += KEY_TEXT[t];
     else if ([...t].length === 1) text += t;
     else return null;
   }
@@ -654,8 +657,8 @@ $('#custom-text').addEventListener('input', () => {
   if (!selectedKey) return;
   const text = $('#custom-text').value;
   if (!text) return;
-  const macro = textToMacro(text, $('#custom-enter').checked);
-  setAction(selectedKey, {id: 'custom', type: 'custom', raw: macro}, true);
+  const enter = $('#custom-enter').checked;
+  setAction(selectedKey, {id: 'custom', type: 'custom', raw: textToMacro(text, enter), text, enter}, true);
 });
 $('#custom-enter').addEventListener('change', () => {
   const text = $('#custom-text').value;
@@ -699,7 +702,15 @@ $('#profile-select').addEventListener('change', async (e) => {
 });
 
 async function saveConfig(apply) {
-  const body = {mappings: rawMappings, apply};
+  // Typed text goes to the server as text; it builds the key presses itself.
+  const payload = {};
+  for (const [k, v] of Object.entries(rawMappings)) {
+    const m = mappings[k];
+    payload[k] = m && m.type === 'custom' && typeof m.text === 'string'
+      ? {id: 'text', text: m.text, enter: !!m.enter}
+      : v;
+  }
+  const body = {mappings: payload, apply};
   if (currentProfile) body.profile = currentProfile;
   try {
     const r = await fetch('/api/config', {

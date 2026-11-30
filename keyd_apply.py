@@ -18,7 +18,11 @@ only what keydial-config itself writes:
   key combos, ``macro(...)``, ``timeout(tap, ms, hold)`` or a modifier
   ``layer(...)``.
 
-Everything else is refused. The validated text is written to
+Everything is checked against allowlists: every key and every macro token
+must be a keyd key name (optionally with C-/M-/A-/S-/G- modifiers), a
+delay such as ``50ms``, or one printable character. Typed text therefore
+reaches keyd only as key presses. Any line that mentions ``command(``,
+even in a comment, is refused. The validated text is written to
 /etc/keyd/keydial.conf through a temporary file and an atomic rename,
 and keyd is reloaded.
 
@@ -33,6 +37,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 
 # Bluetooth id of the Huion Keydial Mini (K20), as keyd reports it.
 # libwacom lists the same device as usb|256c|0069 when it is wired.
@@ -57,19 +62,49 @@ SAFE_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
 MAX_CONFIG_BYTES = 64 * 1024   # keyd's own limit for a config file
 MAX_ACTION_CHARS = 1000        # keyd rejects macro expressions of 1024+ bytes
-MAX_MACRO_ENTRIES = 250        # keyd stores at most 256 entries per macro
+MAX_MACRO_TOKENS = 250         # keyd stores at most 256 entries per macro
+MAX_TOKEN_CHARS = 32           # longest keyd key name plus modifiers
 MAX_TIMEOUT_MS = 10000
 MODIFIER_LAYERS = frozenset({"control", "meta", "alt", "shift", "altgr"})
 
-# A keyd key sequence: optional modifiers (C, M, A, S, G), then a key name
-# such as "esc" or "pageup", or one printable ASCII symbol such as "/" or
-# "(" (keyd knows shifted symbols by name). Backslash is excluded: keyd
-# treats it as an escape character; use "backslash" instead.
-_KEYSEQ = re.compile(r"(?:[CMASG]-)*(?:[a-z0-9]+(?:-[a-z0-9]+)*|[!-\[\]-~])")
+# Key names from keyd v2.6.0 (src/keys.c), minus "macro" and "noop", which
+# are also keyd action names. Single printable ASCII characters are handled
+# separately (keyd knows them as key names or shifted key names).
+KEY_NAMES = frozenset("""
+    102nd again apostrophe auto back backslash backspace bassboost battery bluetooth
+    bookmarks brightnessdown brightnessup calc camera cancel capslock chat close closecd
+    coffee comma compose computer config connect copy cut cycle cyclewindows dashboard
+    delete deletefile display documents dot down edit ejectcd ejectclosecd email end
+    enter equal esc escape exit f1 f10 f11 f12 f13 f14 f15 f16 f17 f18 f19 f2 f20 f21
+    f22 f23 f24 f3 f4 f5 f6 f7 f8 f9 fastforward favorites file finance find fn forward
+    forwardmail front grave hangeul hanja help henkan hiragana home homepage hp insert
+    iso iso-level3-shift katakana katakanahiragana kbdillumdown kbdillumtoggle
+    kbdillumup kp0 kp1 kp2 kp3 kp4 kp5 kp6 kp7 kp8 kp9 kpasterisk kpcomma kpdot kpenter
+    kpequal kpjpcomma kpleftparen kpminus kpplus kpplusminus kprightparen kpslash left
+    leftalt leftbrace leftcontrol leftmeta leftmouse leftshift linefeed mail media menu
+    micmute middlemouse minus mouse1 mouse2 mouseback mouseforward move msdos muhenkan
+    mute new next nextsong numlock off open pagedown pageup paste pause pausecd phone
+    play playcd playpause power prev previoussong print prog1 prog2 prog3 prog4 props
+    question record redo refresh reply rewind rfkill right rightalt rightbrace
+    rightcontrol rightmeta rightmouse rightshift ro save scale scrolldown scrollleft
+    scrolllock scrollright scrollup search semicolon send sendfile setup shop slash
+    sleep sound space sport stop stopcd suspend switchvideomode sysrq tab undo unknown
+    up uwb voicecommand volumedown volumeup wakeup wlan wwan www xfer yen zenkakuhankaku
+    zoom
+""".split())
+
+# A token that starts with one of these (any case) is refused outright.
+ACTION_WORDS = (
+    "command", "macro", "layer", "toggle", "swap", "oneshot", "overload",
+    "timeout", "setlayout", "clear", "repeat", "noop", "lettermod", "include",
+)
+
+# Single ASCII characters allowed as key names. Parentheses and backslash
+# are keyd syntax: type them as S-9, S-0 and backslash.
+_ASCII_KEYCHARS = frozenset(chr(c) for c in range(0x21, 0x7F)) - set("()\\")
+_MODIFIERS = re.compile(r"((?:[CMASG]-)*)(.+)")
 _TIMEVAL = re.compile(r"[0-9]{1,3}ms")
 _BINDING = re.compile(r"([a-z]+) = (\S(?:.*\S)?)")
-# Inside timeout(...) arguments keyd splits on "," and counts parentheses.
-_NESTED_FORBIDDEN = set("(),")
 
 
 class ConfigError(ValueError):
@@ -77,30 +112,54 @@ class ConfigError(ValueError):
 
 
 def _is_keyseq(token, nested=False):
-    if not _KEYSEQ.fullmatch(token):
+    """Modifiers (C-, M-, A-, S-, G-) followed by a known key name."""
+    m = _MODIFIERS.fullmatch(token)
+    if not m:
         return False
-    return not (nested and token[-1] in _NESTED_FORBIDDEN)
+    name = m.group(2)
+    if name in KEY_NAMES:
+        return True
+    return name in _ASCII_KEYCHARS and not (nested and name == ",")
+
+
+def _is_text_char(token):
+    """One printable non-ASCII character (typed through keyd's Unicode support).
+
+    Brackets of any script are refused so lookalikes of keyd syntax never pass.
+    """
+    if len(token) != 1 or ord(token) < 0x80 or not token.isprintable():
+        return False
+    category = unicodedata.category(token)
+    return category[0] in "LNSP" and category not in ("Ps", "Pe")
+
+
+def check_token(token, nested=False):
+    """Raise ConfigError unless ``token`` is a key sequence, a delay or one character."""
+    if not token:
+        raise ConfigError("empty key")
+    if len(token) > MAX_TOKEN_CHARS:
+        raise ConfigError(f"{token[:20]!r}... is too long for a key name")
+    folded = unicodedata.normalize("NFKC", token).lower()
+    if folded.startswith(ACTION_WORDS):
+        raise ConfigError(f"{token[:20]!r} is not a key")
+    if any(c in "()\\" for c in folded):
+        raise ConfigError(f"{token[:20]!r}: type ( ) and \\ as S-9, S-0 and backslash")
+    if _TIMEVAL.fullmatch(token) or _is_keyseq(token, nested) or _is_text_char(token):
+        return
+    raise ConfigError(f"{token[:20]!r} is not a keyd key name")
 
 
 def _check_macro(action, nested):
     body = action[len("macro("):-1]
     if not body:
         raise ConfigError("empty macro")
-    entries = 0
-    for token in body.split(" "):
+    tokens = body.split(" ")
+    if len(tokens) > MAX_MACRO_TOKENS:
+        raise ConfigError(f"macro is too long (over {MAX_MACRO_TOKENS} keys)")
+    for token in tokens:
         if not token:
             raise ConfigError("macro tokens must be separated by single spaces")
-        if _is_keyseq(token, nested) or _TIMEVAL.fullmatch(token):
-            entries += 1
-            continue
-        for ch in token:
-            if not ch.isprintable() or ch.isspace() or ch == "\\":
-                raise ConfigError(f"character {ch!r} is not allowed in a macro")
-            if nested and ch in _NESTED_FORBIDDEN:
-                raise ConfigError(f"{ch!r} is not allowed in a tap/hold macro")
-        entries += len(token)
-    if entries > MAX_MACRO_ENTRIES:
-        raise ConfigError(f"macro is too long (over {MAX_MACRO_ENTRIES} keys)")
+        check_token(token, nested)
 
 
 def _split_args(inner):
@@ -135,7 +194,10 @@ def validate_action(action, nested=False):
         raise ConfigError("action is too long")
     if any(not ch.isprintable() for ch in action):
         raise ConfigError("control characters are not allowed")
-    if _is_keyseq(action, nested):
+    if "command(" in unicodedata.normalize("NFKC", action).lower():
+        raise ConfigError("command() is not allowed")
+    if _is_keyseq(action, nested) or (not nested and _is_text_char(action)):
+        check_token(action, nested)
         return
     if action.startswith("macro(") and action.endswith(")"):
         _check_macro(action, nested)
@@ -168,6 +230,9 @@ def validate_config(text):
     for ch in text:
         if ch != "\n" and not ch.isprintable():
             raise ConfigError(f"control character {ch!r} in config")
+    for lineno, raw in enumerate(text.split("\n"), 1):
+        if "command(" in unicodedata.normalize("NFKC", raw).lower():
+            raise ConfigError(f"line {lineno}: command() is not allowed, even in a comment")
 
     state = "start"
     ids = []

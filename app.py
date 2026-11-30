@@ -173,11 +173,29 @@ def action_id_to_keyd(action_id: str, custom_raw: str = "") -> str:
     return custom_raw or ""
 
 
+# Characters that keyd would read as syntax are typed by key name instead.
+TEXT_KEYS = {" ": "space", "\\": "backslash", "(": "S-9", ")": "S-0"}
+MAX_TEXT_CHARS = 200
+
+
+def text_to_macro(text: str, enter: bool = False) -> str:
+    """Turn typed text into a keyd macro of one key press per character."""
+    if not isinstance(text, str) or not 0 < len(text) <= MAX_TEXT_CHARS:
+        raise ConfigError(f"typed text must be 1-{MAX_TEXT_CHARS} characters")
+    tokens = [TEXT_KEYS.get(ch, ch) for ch in text]
+    if enter:
+        tokens.append("enter")
+    return f"macro({' '.join(tokens)})"
+
+
 def resolve_action(action_data) -> str:
     """Turn one posted mapping value into a keyd action string.
 
-    The editor posts raw keyd strings ("C-c", "macro(/ w r a p)"). Catalog
-    IDs ("ctrl-c") and {"id": ..., "raw": ...} objects are accepted too.
+    The editor posts typed text as {"id": "text", "text": ..., "enter": bool},
+    which the server turns into key presses, and everything else as keyd
+    strings ("C-c", "macro(/ w r a p)"). Catalog IDs ("ctrl-c") and
+    {"id": ..., "raw": ...} objects are accepted too. The result is always
+    checked with validate_action() by the caller.
     """
     if isinstance(action_data, str):
         if action_data.strip() in ("", "passthrough"):
@@ -185,6 +203,8 @@ def resolve_action(action_data) -> str:
         return action_id_to_keyd(action_data) or action_data.strip()
     if isinstance(action_data, dict):
         action_id = action_data.get("id", "")
+        if action_id == "text":
+            return text_to_macro(action_data.get("text"), action_data.get("enter") is True)
         raw = action_data.get("raw", "")
         if isinstance(action_id, str) and isinstance(raw, str):
             return action_id_to_keyd(action_id, raw).strip()
