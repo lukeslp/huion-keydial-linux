@@ -63,11 +63,10 @@ The server only binds to loopback addresses; `--host 0.0.0.0` is refused, becaus
 
 ### Profiles
 
-Ships with three profiles:
+Ships with two profiles. The cheat sheet opens the general profile by default:
 
-- **claude-code** — Arrow diamond on the physical cluster, tap/hold dual-action for quality gates, slash commands across the device
-- **general** — Desktop navigation, clipboard shortcuts, workspace switching
-- **krita** — Brush tools, layer management, view controls
+- **general**: Desktop navigation, clipboard shortcuts, workspace switching
+- **krita**: Brush tools, layer management, view controls
 
 Pick one from the dropdown, customize it, Save & Apply.
 

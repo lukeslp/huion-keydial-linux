@@ -2,7 +2,7 @@
 
 ## What This Is
 
-Web GUI for configuring the Huion Keydial Mini (K20) on Linux via keyd. Click buttons on a visual layout to assign actions — keys, combos, macros, or typed text. Swap between profiles (Claude Code, Krita, General) in one click.
+Web GUI for configuring the Huion Keydial Mini (K20) on Linux via keyd. Click buttons on a visual layout to assign actions: keys, combos, macros, or typed text. Swap between profiles (Krita, General) in one click. The cheat sheet opens General by default.
 
 ## Stack
 
@@ -63,7 +63,7 @@ app.py               Flask app — parse/generate keyd .conf, request guards, ap
 keyd_apply.py        Root helper + shared validator (DEVICE_ID, ALLOWED_KEYS live here)
 templates/index.html Single-page UI with visual keydial layout
 templates/layout.html Read-only cheat sheet
-profiles/*.conf      Pre-built keyd configs (claude-code, general, krita)
+profiles/*.conf      Pre-built keyd configs (general, krita)
 tests/               pytest suite (python -m pytest; KEYD_CHECK=/path/to/keyd adds `keyd check`)
 active.conf          Current working config (gitignored)
 ```

@@ -72,11 +72,11 @@ def test_save_keeps_every_binding_of_each_profile(client, profile):
 
 def test_catalog_ids_and_objects_still_accepted(client):
     r = post(client, "/api/config", {"mappings": {
-        "k": "ctrl-c", "g": {"id": "slash-wrap"}, "l": {"id": "custom", "raw": type_text("hi")},
+        "k": "ctrl-c", "g": {"id": "yes-enter"}, "l": {"id": "custom", "raw": type_text("hi")},
         "delete": "passthrough"}})
     assert r.status_code == 200, r.get_json()
     assert appmod.parse_keyd_conf(client.active.read_text()) == {
-        "k": "C-c", "g": "macro(/ w r a p)", "l": "macro(h i)"}
+        "k": "C-c", "g": "macro(y enter)", "l": "macro(h i)"}
 
 
 def test_typed_text_with_every_printable_ascii_character_is_valid():
@@ -259,7 +259,7 @@ def test_apply_pipes_valid_active_conf(client):
     assert cmd == ["sudo", "-n", appmod.HELPER] and kw["input"] == client.active.read_text()
 
 
-@pytest.mark.parametrize("name", ["..", "...", "a.b", "claude-code.conf", "x y", "%2e%2e"])
+@pytest.mark.parametrize("name", ["..", "...", "a.b", "general.conf", "x y", "%2e%2e"])
 def test_profile_route_rejects_odd_names(client, name):
     r = client.get(f"/api/profiles/{name}", headers={"Host": "127.0.0.1:8484"})
     assert r.status_code == 404
