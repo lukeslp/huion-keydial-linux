@@ -193,7 +193,7 @@ def resolve_action(action_data) -> str:
 
     The editor posts typed text as {"id": "text", "text": ..., "enter": bool},
     which the server turns into key presses, and everything else as keyd
-    strings ("C-c", "macro(/ w r a p)"). Catalog IDs ("ctrl-c") and
+    strings ("C-c", "macro(y enter)"). Catalog IDs ("ctrl-c") and
     {"id": ..., "raw": ...} objects are accepted too. The result is always
     checked with validate_action() by the caller.
     """

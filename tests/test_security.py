@@ -79,6 +79,16 @@ def test_catalog_ids_and_objects_still_accepted(client):
         "k": "C-c", "g": "macro(/ w r a p)", "l": "macro(h i)"}
 
 
+def test_claude_code_profile_navigation(client):
+    response = client.get("/api/profiles/claude-code", headers={"Host": "127.0.0.1:8484"})
+    assert response.status_code == 200
+    assert response.get_json()["raw"] == {
+        "k": "escape", "g": "C-c", "d": "up", "s": "left", "c": "right", "v": "tab",
+        "leftcontrol": "C-b", "leftalt": "down", "space": "A-grave",
+        "playpause": "macro(C-c 50ms C-c)",
+    }
+
+
 def test_typed_text_with_every_printable_ascii_character_is_valid():
     text = "".join(chr(c) for c in range(0x20, 0x7f))
     macro = type_text(text, enter=True)
@@ -259,7 +269,7 @@ def test_apply_pipes_valid_active_conf(client):
     assert cmd == ["sudo", "-n", appmod.HELPER] and kw["input"] == client.active.read_text()
 
 
-@pytest.mark.parametrize("name", ["..", "...", "a.b", "claude-code.conf", "x y", "%2e%2e"])
+@pytest.mark.parametrize("name", ["..", "...", "a.b", "general.conf", "x y", "%2e%2e"])
 def test_profile_route_rejects_odd_names(client, name):
     r = client.get(f"/api/profiles/{name}", headers={"Host": "127.0.0.1:8484"})
     assert r.status_code == 404

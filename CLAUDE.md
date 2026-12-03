@@ -2,7 +2,7 @@
 
 ## What This Is
 
-Web GUI for configuring the Huion Keydial Mini (K20) on Linux via keyd. Click buttons on a visual layout to assign actions — keys, combos, macros, or typed text. Swap between profiles (Claude Code, Krita, General) in one click.
+I configure the Huion Keydial Mini (K20) on Linux via a keyd web GUI. I click buttons on a visual layout to assign keys, combos, macros, or typed text, and switch between profiles (Claude Code, Krita, General) in one click. I open Claude Code in the cheat sheet by default.
 
 ## Stack
 
