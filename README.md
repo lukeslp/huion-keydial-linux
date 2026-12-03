@@ -63,8 +63,9 @@ The server only binds to loopback addresses; `--host 0.0.0.0` is refused, becaus
 
 ### Profiles
 
-Ships with two profiles. The cheat sheet opens the general profile by default:
+I include three profiles and open claude-code in the cheat sheet by default:
 
+- **claude-code**: Arrow diamond, terminal navigation, and interrupt shortcuts
 - **general**: Desktop navigation, clipboard shortcuts, workspace switching
 - **krita**: Brush tools, layer management, view controls
 

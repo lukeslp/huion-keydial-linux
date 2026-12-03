@@ -72,11 +72,21 @@ def test_save_keeps_every_binding_of_each_profile(client, profile):
 
 def test_catalog_ids_and_objects_still_accepted(client):
     r = post(client, "/api/config", {"mappings": {
-        "k": "ctrl-c", "g": {"id": "yes-enter"}, "l": {"id": "custom", "raw": type_text("hi")},
+        "k": "ctrl-c", "g": {"id": "slash-wrap"}, "l": {"id": "custom", "raw": type_text("hi")},
         "delete": "passthrough"}})
     assert r.status_code == 200, r.get_json()
     assert appmod.parse_keyd_conf(client.active.read_text()) == {
-        "k": "C-c", "g": "macro(y enter)", "l": "macro(h i)"}
+        "k": "C-c", "g": "macro(/ w r a p)", "l": "macro(h i)"}
+
+
+def test_claude_code_profile_navigation(client):
+    response = client.get("/api/profiles/claude-code", headers={"Host": "127.0.0.1:8484"})
+    assert response.status_code == 200
+    assert response.get_json()["raw"] == {
+        "k": "escape", "g": "C-c", "d": "up", "s": "left", "c": "right", "v": "tab",
+        "leftcontrol": "C-b", "leftalt": "down", "space": "A-grave",
+        "playpause": "macro(C-c 50ms C-c)",
+    }
 
 
 def test_typed_text_with_every_printable_ascii_character_is_valid():
